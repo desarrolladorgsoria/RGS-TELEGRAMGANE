@@ -101,17 +101,16 @@ window.RGS.Modulos['game'] = class {
     `;
     this.contenedor.appendChild(portada);
 
-    fetch('/RGS-TELEGRAMGANE/assets/img/lobby.txt')
-      .then(r => {
-        if (!r.ok) throw new Error('No se pudo cargar lobby.txt');
-        return r.text();
-      })
+    fetch('../assets/img/lobby.txt')
+      .then(r => r.text())
       .then(b64 => {
-        portada.style.backgroundImage = `url('${b64.trim()}')`;
+        const img = new Image();
+        img.onload = () => {
+          portada.style.backgroundImage = `url('${b64.trim()}')`;
+        };
+        img.src = b64.trim();
       })
-      .catch(() => {
-        portada.style.backgroundImage = `url('${cfg.lobby.imagen}')`;
-      });
+      .catch(() => {});
 
     portada.querySelector('#rgs-portada-comenzar').addEventListener('click', () => {
       if (window.RGS.Audio) window.RGS.Audio.playClick();
