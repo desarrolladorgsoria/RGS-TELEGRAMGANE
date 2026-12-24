@@ -101,6 +101,18 @@ window.RGS.Modulos['game'] = class {
     `;
     this.contenedor.appendChild(portada);
 
+    fetch('../assets/img/lobby.txt')
+      .then(r => {
+        if (!r.ok) throw new Error('No se pudo cargar lobby.txt');
+        return r.text();
+      })
+      .then(b64 => {
+        portada.style.backgroundImage = `url('${b64.trim()}')`;
+      })
+      .catch(() => {
+        portada.style.backgroundImage = `url('${cfg.lobby.imagen}')`;
+      });
+
     portada.querySelector('#rgs-portada-comenzar').addEventListener('click', () => {
       if (window.RGS.Audio) window.RGS.Audio.playClick();
       portada.remove();

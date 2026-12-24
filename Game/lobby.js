@@ -13,6 +13,7 @@ window.RGS.Lobby = {
  _inicioPos: 0,
  _config: null,
  _listeners: [],
+ _onAccion: null,
  
  montar: function(contenedor, config, onAccion) {
   this._contenedor = contenedor;
@@ -34,6 +35,7 @@ window.RGS.Lobby = {
       <button id="rgs-lobby-mute" title="Mute">
         <i data-lucide="${window.RGS.Audio && window.RGS.Audio.isMuted() ? 'volume-x' : 'volume-2'}"></i>
       </button>
+      <button id="rgs-lobby-comenzar">Comenzar</button>
       <div id="rgs-lobby-hint">Desliza para mirar alrededor</div>
     `;
   contenedor.appendChild(lobby);
@@ -49,8 +51,27 @@ window.RGS.Lobby = {
    if (window.lucide) lucide.createIcons();
   });
   
+  const btnComenzar = lobby.querySelector('#rgs-lobby-comenzar');
+  btnComenzar.addEventListener('click', (e) => {
+   e.stopPropagation();
+   if (window.RGS.Audio) window.RGS.Audio.playClick();
+   if (this._onAccion) this._onAccion('jugar', 'comenzar');
+  });
+  
   this._panorama = lobby.querySelector('#rgs-lobby-panorama');
-  this._panorama.style.backgroundImage = `url('${config.lobby.imagen}')`;
+  
+  // Intentar cargar desde lobby.txt (base64) con fallback a config.lobby.imagen
+  fetch('../assets/img/lobby.txt')
+   .then(r => {
+    if (!r.ok) throw new Error('No se pudo cargar lobby.txt');
+    return r.text();
+   })
+   .then(b64 => {
+    this._panorama.style.backgroundImage = `url('${b64.trim()}')`;
+   })
+   .catch(() => {
+    this._panorama.style.backgroundImage = `url('${config.lobby.imagen}')`;
+   });
   
   (config.lobby.zonas || []).forEach(z => {
    const el = document.createElement('div');
@@ -120,7 +141,7 @@ window.RGS.Lobby = {
  },
  
  _bindEventos: function(lobby) {
-  const enControl = (target) => target.closest('.rgs-lobby-zona') || target.closest('#rgs-lobby-mute');
+  const enControl = (target) => target.closest('.rgs-lobby-zona') || target.closest('#rgs-lobby-mute') || target.closest('#rgs-lobby-comenzar');
   
   const onTouchStart = (e) => {
    if (enControl(e.target)) return;
