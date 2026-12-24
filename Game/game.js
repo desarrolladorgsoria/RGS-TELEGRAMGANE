@@ -92,7 +92,8 @@ window.RGS.Modulos['game'] = class {
 
     const portada = document.createElement('div');
     portada.id = 'rgs-portada';
-    portada.style.backgroundImage = `url('${cfg.lobby.imagen}')`;
+    const imagenFinal = (window.RGS && window.RGS.IMAGEN_LOBBY) ? window.RGS.IMAGEN_LOBBY : cfg.lobby.imagen;
+    portada.style.backgroundImage = `url('${imagenFinal}')`;
     portada.innerHTML = `
       <div class="serie">${cfg.serie || ''}</div>
       <div class="titulo">${cfg.titulo || ''}</div>
@@ -100,17 +101,6 @@ window.RGS.Modulos['game'] = class {
       <button id="rgs-portada-comenzar">Comenzar</button>
     `;
     this.contenedor.appendChild(portada);
-
-    fetch('../assets/img/lobby.txt')
-      .then(r => r.text())
-      .then(b64 => {
-        const img = new Image();
-        img.onload = () => {
-          portada.style.backgroundImage = `url('${b64.trim()}')`;
-        };
-        img.src = b64.trim();
-      })
-      .catch(() => {});
 
     portada.querySelector('#rgs-portada-comenzar').addEventListener('click', () => {
       if (window.RGS.Audio) window.RGS.Audio.playClick();
