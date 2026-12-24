@@ -11,7 +11,7 @@ window.configGame = {
  arrancarConLobby: true,
  
  lobby: {
-  imagen: './assets/img/lobby.png',
+  imagen: '../assets/img/lobby.png',
   giro: { maxAngulo: 18, sensibilidad: 1.2, centradoInicial: true, rebote: true },
   zonas: [
    { id: 'como', accion: 'comojugar', top: 35.315, left: 0.470266, width: 23.0597, height: 45.6558 },
