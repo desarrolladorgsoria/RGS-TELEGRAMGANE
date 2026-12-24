@@ -101,7 +101,7 @@ window.RGS.Modulos['game'] = class {
     `;
     this.contenedor.appendChild(portada);
 
-    fetch('../assets/img/lobby.txt')
+    fetch('/RGS-TELEGRAMGANE/assets/img/lobby.txt')
       .then(r => {
         if (!r.ok) throw new Error('No se pudo cargar lobby.txt');
         return r.text();
