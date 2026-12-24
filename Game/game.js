@@ -48,7 +48,8 @@ window.RGS.Modulos['game'] = class {
       './Game/jugadas.js',
       './Game/ranking.js',
       './Game/marquesina.js',
-      './Game/lobby.js'
+      './Game/lobby.js',
+      './assets/img/lobby_img.js'
     ];
     const cargar = (i) => {
       if (i >= lista.length) { this._modulosListos = true; return cb(); }
