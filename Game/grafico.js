@@ -1,5 +1,5 @@
 /* =========================================================
-   grafico.js — Gráfico con ejes de precio y tiempo desplazable
+   grafico.js — Gráfico con eje de precio (sin eje de tiempo)
    Ruta: Game/grafico.js
    ========================================================= */
 
@@ -28,6 +28,7 @@ window.RGS.Grafico = {
     ctx.clearRect(0, 0, ancho, alto);
 
     const activo = game.activoActual;
+    if (!activo) return;
     const todas = activo.velaActual ? [...activo.velas, activo.velaActual] : activo.velas;
     if (!todas.length) return;
 
@@ -67,7 +68,7 @@ window.RGS.Grafico = {
     }
 
     const padTop = alto * 0.08;
-    const padBottom = alto * 0.10;
+    const padBottom = alto * 0.08;
     const padLeft = 12;
     const padRight = 60;
     const anchoUtil = ancho - padLeft - padRight;
