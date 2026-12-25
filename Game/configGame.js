@@ -1,11 +1,10 @@
 /* =========================================================
    configGame.js — Configuración + arranque del juego
-   Versión: 3.2
+   Versión: 3.3
    Ruta: Game/configGame.js
    ========================================================= */
 
 window.configGame = {
-  /* ===== CONFIGURACIÓN ===== */
   titulo: "Binarias RGS",
   serie: "El Club de los Emprendedores",
   subtitulo: "Piensa como un emprendedor. Opera como un trader.",
@@ -67,7 +66,6 @@ window.configGame = {
     storageKey: 'rgs_ranking_semanal'
   },
 
-  /* ===== ARRANQUE (toma el mando) ===== */
   iniciar: function (recursos) {
     const self = this;
     const spinner = recursos.spinner;
@@ -75,24 +73,21 @@ window.configGame = {
     const portada = recursos.portada;
     const lobbyBase64 = recursos.lobbyBase64;
 
-    /* Precargar audio (mp3) mientras el spinner está visible */
+    /* Precargar audio mientras el spinner está visible */
     if (window.RGS.Audio) window.RGS.Audio.init();
 
-    /* Cargar en paralelo: game.js y accesorios.js */
+    /* Cargar en paralelo: game.js + accesorios (que carga su lista) */
     let pendientes = 2;
     const alTerminar = function () {
       pendientes--;
       if (pendientes === 0) {
-        /* Todo cargado → ocultar spinner y mostrar botón */
         spinner.style.display = 'none';
         btnComenzar.classList.add('visible');
 
-        /* El botón Continuar: música + montar lobby */
         btnComenzar.addEventListener('click', function () {
           if (window.RGS.Audio) window.RGS.Audio.iniciarMusicaLobby();
           portada.classList.remove('visible');
 
-          /* Montar lobby con la imagen ya cargada */
           if (window.RGS.Lobby) {
             const contenedor = document.getElementById('rgs-canvas') || document.body;
             window.RGS.Lobby.montar(contenedor, {
@@ -104,7 +99,7 @@ window.configGame = {
               lobbyBase64: lobbyBase64
             }, function (accion, id) {
               if (accion === 'jugar') {
-                console.log('Lobby → Jugar (pendiente activar game.js)');
+                console.log('Lobby → Jugar (pendiente)');
               } else if (accion === 'comojugar') {
                 console.log('Lobby → Cómo jugar (pendiente)');
               } else if (accion === 'ranking') {
@@ -116,7 +111,16 @@ window.configGame = {
       }
     };
 
+    /* game.js */
     window.RGS.Core.cargarScript('./Game/game.js', alTerminar);
-    window.RGS.Core.cargarScript('./Game/accesorios.js', alTerminar);
+
+    /* accesorios.js → y luego su lista de módulos */
+    window.RGS.Core.cargarScript('./Game/accesorios.js', function () {
+      if (window.RGS.Accesorios && typeof window.RGS.Accesorios.cargar === 'function') {
+        window.RGS.Accesorios.cargar(alTerminar);
+      } else {
+        alTerminar();
+      }
+    });
   }
 };
