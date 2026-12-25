@@ -1,7 +1,7 @@
 /* =========================================================
    accesorios.js — Carga los módulos que NO son lógica del juego
    (estadísticas, efectos, estilos, lobby, audio, etc.)
-   Versión: 1.0
+   Versión: 1.1
    Ruta: Game/accesorios.js
    ========================================================= */
 
@@ -14,7 +14,6 @@ window.RGS.Accesorios = {
   _lista: [
     './Game/estilos.js',
     './Game/estilos_lobby.js',
-    './Game/audio.js',
     './Game/animaciones.js',
     './Game/haptics.js',
     './Game/ranking.js',
