@@ -59,19 +59,7 @@ window.RGS.Lobby = {
   });
   
   this._panorama = lobby.querySelector('#rgs-lobby-panorama');
-  
-  // Intentar cargar desde lobby.txt (base64) con fallback a config.lobby.imagen
-  fetch('../assets/img/lobby.txt')
-   .then(r => {
-    if (!r.ok) throw new Error('No se pudo cargar lobby.txt');
-    return r.text();
-   })
-   .then(b64 => {
-    this._panorama.style.backgroundImage = `url('${b64.trim()}')`;
-   })
-   .catch(() => {
-    this._panorama.style.backgroundImage = `url('${config.lobby.imagen}')`;
-   });
+  this._panorama.style.backgroundImage = `url('${config.lobby.imagen}')`;
   
   (config.lobby.zonas || []).forEach(z => {
    const el = document.createElement('div');

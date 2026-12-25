@@ -1,6 +1,6 @@
 /* =========================================================
    game.js — Orquestador (portada → lobby → juego)
-   Versión: 2.9
+   Versión: 3.0
    Ruta: Game/game.js
    ========================================================= */
 
@@ -37,6 +37,7 @@ window.RGS.Modulos['game'] = class {
       './Game/estado.js',
       './Game/animaciones.js',
       './Game/audio.js',
+      './Game/haptics.js',
       './Game/estilos.js',
       './Game/estilos_lobby.js',
       './Game/html.js',
@@ -100,8 +101,6 @@ window.RGS.Modulos['game'] = class {
       <button id="rgs-portada-comenzar">Comenzar</button>
     `;
     this.contenedor.appendChild(portada);
-
-    imagen: 'https://cdn.jsdelivr.net/gh/desarrolladorgsoria/RGS-TELEGRAMGANE@main/assets/img/lobby.png',
 
     portada.querySelector('#rgs-portada-comenzar').addEventListener('click', () => {
       if (window.RGS.Audio) window.RGS.Audio.playClick();
