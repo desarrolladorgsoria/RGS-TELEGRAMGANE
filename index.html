@@ -119,6 +119,56 @@
       border: 2px solid rgba(255,255,255,0.4); cursor: pointer;
       box-shadow: 0 6px 24px rgba(255,140,26,0.5), 0 0 32px rgba(255,140,26,0.3);
       outline: none; -webkit-tap-highlight-color: transparent; }
+
+    /* ===== MODALES GLOBALES (CÓMO JUGAR / RANKING) ===== */
+    .rgs-modal {
+      position: fixed; inset: 0; z-index: 9800;
+      background: rgba(0, 0, 0, 0.85);
+      display: none; justify-content: center; align-items: center; padding: 20px;
+    }
+    .rgs-modal.visible { display: flex; }
+
+    .rgs-modal-caja {
+      background: #0e1525; border: 1px solid #ff8c1a; border-radius: 16px;
+      padding: 22px; max-width: 400px; width: 100%; max-height: 82vh;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
+    }
+
+    .rgs-modal-titulo {
+      font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 900;
+      color: #ff8c1a; text-transform: uppercase; text-align: center;
+      letter-spacing: 1px;
+    }
+
+    .rgs-modal-texto { font-size: 0.82rem; color: #c8d2e0; line-height: 1.6; }
+    .rgs-modal-texto strong { color: #ff8c1a; }
+
+    .rgs-modal-btn {
+      padding: 12px; border-radius: 10px; border: none;
+      background: #ff8c1a; color: #0a1424; font-weight: bold;
+      font-size: 0.9rem; cursor: pointer;
+    }
+
+    /* ===== RANKING ===== */
+    .rgs-rank-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 10px; border-radius: 10px; font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .rgs-rank-item + .rgs-rank-item { margin-top: 4px; }
+    .rgs-rank-yo {
+      background: rgba(212, 255, 63, 0.15);
+      border: 1px solid rgba(212, 255, 63, 0.4);
+    }
+    .rgs-rank-pos {
+      width: 26px; text-align: center; font-weight: bold; color: #ffd54f;
+    }
+    .rgs-rank-nombre { flex: 1; text-align: left; color: #fff; }
+    .rgs-rank-ganancia { color: #d4ff3f; font-weight: bold; }
+    .rgs-rank-vacio {
+      text-align: center; font-size: 0.8rem; color: #8a99ad;
+      padding: 16px 0;
+    }
   </style>
 </head>
 <body>
@@ -141,6 +191,24 @@
   <button id="rgs-lobby-mute" title="Mute">🔊</button>
   <button id="rgs-lobby-comenzar">Comenzar</button>
   <div id="rgs-lobby-hint">Desliza para mirar alrededor</div>
+</div>
+
+<!-- MODAL: CÓMO JUGAR -->
+<div id="rgs-modal-comojugar" class="rgs-modal">
+  <div class="rgs-modal-caja">
+    <div class="rgs-modal-titulo">Cómo jugar</div>
+    <div class="rgs-modal-texto" id="rgs-comojugar-texto"></div>
+    <button class="rgs-modal-btn" id="rgs-cj-cerrar">Cerrar</button>
+  </div>
+</div>
+
+<!-- MODAL: RANKING -->
+<div id="rgs-modal-ranking" class="rgs-modal">
+  <div class="rgs-modal-caja">
+    <div class="rgs-modal-titulo">Ranking semanal</div>
+    <div id="rgs-ranking-lista"></div>
+    <button class="rgs-modal-btn" id="rgs-ranking-cerrar">Cerrar</button>
+  </div>
 </div>
 
 <script>
@@ -175,7 +243,6 @@
         const lobby = document.getElementById('rgs-lobby');
         if (!lobby) return;
 
-        /* Textos desde configGame */
         document.getElementById('rgs-lobby-serie').textContent = config.serie || '';
         document.getElementById('rgs-lobby-titulo-txt').textContent = config.titulo || '';
         document.getElementById('rgs-lobby-subtitulo').textContent = config.subtitulo || '';
@@ -183,7 +250,6 @@
         this._panorama = document.getElementById('rgs-lobby-panorama');
         if (!this._panorama) return;
 
-        /* Imagen del lobby */
         if (config.lobbyBase64) {
           this._panorama.style.backgroundImage = "url('" + config.lobbyBase64 + "')";
         } else if (config.lobby && config.lobby.imagen) {
@@ -192,7 +258,6 @@
           this._panorama.style.backgroundImage = "url('./assets/img/lobby.png')";
         }
 
-        /* Zonas desde configGame */
         (config.lobby.zonas || []).forEach(z => {
           const el = document.createElement('div');
           el.className = 'rgs-lobby-zona';
@@ -204,12 +269,11 @@
           el.addEventListener('click', (e) => {
             e.stopPropagation();
             if (window.RGS.Audio) window.RGS.Audio.playClick();
-            if (config.onAccion) config.onAccion(z.accion, z.id);
+            this._accion(z.accion, z.id);
           });
           this._panorama.appendChild(el);
         });
 
-        /* Botón mute */
         const btnMute = document.getElementById('rgs-lobby-mute');
         if (btnMute) {
           btnMute.addEventListener('click', (e) => {
@@ -220,19 +284,118 @@
           });
         }
 
-        /* Botón Comenzar */
         const btnComenzar = document.getElementById('rgs-lobby-comenzar');
         if (btnComenzar) {
           btnComenzar.addEventListener('click', (e) => {
             e.stopPropagation();
             if (window.RGS.Audio) window.RGS.Audio.playClick();
-            if (config.onAccion) config.onAccion('jugar', 'comenzar');
+            this._accion('jugar', 'comenzar');
           });
         }
+
+        const cjCerrar = document.getElementById('rgs-cj-cerrar');
+        if (cjCerrar) cjCerrar.addEventListener('click', () => this.cerrarModal());
+
+        const rkCerrar = document.getElementById('rgs-ranking-cerrar');
+        if (rkCerrar) rkCerrar.addEventListener('click', () => this.cerrarModal());
 
         lobby.classList.add('visible');
         this._medir();
         this._bindEventos(lobby);
+      },
+
+      /* ===== ACCIONES DEL LOBBY ===== */
+      _accion: function (accion, id) {
+        if (accion === 'comojugar') { this.abrirComoJugar(); return; }
+        if (accion === 'ranking') { this.abrirRanking(); return; }
+        if (accion === 'jugar') {
+          if (this._config.onAccion) this._config.onAccion('jugar', id || 'comenzar');
+          return;
+        }
+      },
+
+      /* ===== CÓMO JUGAR (texto desde configGame.comoJugar) ===== */
+      abrirComoJugar: function () {
+        const modal = document.getElementById('rgs-modal-comojugar');
+        const cont = document.getElementById('rgs-comojugar-texto');
+        if (modal && cont) {
+          const pasos = (this._config.comoJugar || []);
+          cont.innerHTML = pasos.map((p, i) => '<strong>' + (i + 1) + '.</strong> ' + p).join('<br>');
+          modal.classList.add('visible');
+        }
+      },
+
+      /* ===== RANKING (lógica global en ranking.js) ===== */
+      abrirRanking: function () {
+        const modal = document.getElementById('rgs-modal-ranking');
+        if (!modal) return;
+
+        const lista = document.getElementById('rgs-ranking-lista');
+        if (lista) {
+          const data = this._leerRanking();
+          if (!data || data.length === 0) {
+            lista.innerHTML = '<div class="rgs-rank-vacio">Aún no hay ganancias esta semana</div>';
+          } else {
+            const jugador = this._jugadorActual();
+            lista.innerHTML = data.slice(0, (this._config.ranking && this._config.ranking.topMax) || 100).map((r, i) => {
+              const esYo = r.id === jugador.id;
+              const medalla = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : (i + 1)));
+              return '<div class="rgs-rank-item ' + (esYo ? 'rgs-rank-yo' : '') + '">' +
+                '<div class="rgs-rank-pos">' + medalla + '</div>' +
+                '<div class="rgs-rank-nombre">' + (r.nombre || 'Jugador') + '</div>' +
+                '<div class="rgs-rank-ganancia">' + (r.ganancia.toFixed ? r.ganancia.toFixed(0) : r.ganancia) + ' 🪙</div>' +
+                '</div>';
+            }).join('');
+          }
+        }
+
+        modal.classList.add('visible');
+      },
+
+      /* Lee el ranking desde localStorage usando la lógica de ranking.js (si existe) */
+      _leerRanking: function () {
+        const storageKey = (this._config.ranking && this._config.ranking.storageKey) || 'rgs_ranking_semanal';
+        try {
+          const raw = localStorage.getItem(storageKey);
+          if (!raw) return [];
+          const data = JSON.parse(raw);
+          /* Estructura de ranking.js: { semana, lista } */
+          if (data && Array.isArray(data.lista)) {
+            const semanaActual = this._semanaActual();
+            if (data.semana !== semanaActual) return [];
+            return data.lista;
+          }
+          /* Fallback: estructura plana */
+          if (Array.isArray(data)) return data;
+          return [];
+        } catch (e) { return []; }
+      },
+
+      _semanaActual: function () {
+        const d = new Date();
+        const unix = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
+        const inicioAnio = Date.UTC(d.getFullYear(), 0, 1);
+        return Math.floor((unix - inicioAnio) / (7 * 24 * 3600 * 1000)) + 1;
+      },
+
+      _jugadorActual: function () {
+        let id = null, nombre = 'Jugador';
+        try {
+          const u = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+          if (u) { id = u.id; nombre = u.first_name || u.username || 'Jugador'; }
+        } catch (e) {}
+        if (!id) {
+          id = localStorage.getItem('rgs_jugador_id');
+          if (!id) {
+            id = 'anon-' + Math.random().toString(36).slice(2, 10);
+            localStorage.setItem('rgs_jugador_id', id);
+          }
+        }
+        return { id: String(id), nombre };
+      },
+
+      cerrarModal: function () {
+        document.querySelectorAll('.rgs-modal.visible').forEach(m => m.classList.remove('visible'));
       },
 
       _medir: function () {
@@ -325,7 +488,6 @@
       const btnComenzar = document.getElementById('rgs-portada-comenzar');
 
       window.RGS.ImgDB.cargarTodo(ID_JUEGO).then(function (imgs) {
-        /* Logo en el splash */
         if (imgs.logo) {
           const img = document.createElement('img');
           img.src = imgs.logo;
@@ -339,13 +501,11 @@
           setTimeout(function () {
             bienvenida.style.display = 'none';
 
-            /* Portada con la imagen del lobby */
             if (imgs.lobby) {
               portada.style.backgroundImage = "url('" + imgs.lobby + "')";
             }
             portada.classList.add('visible');
 
-            /* Cargar configGame.js (datos + arranque) */
             window.RGS.Core.cargarScript('./Game/configGame.js', function () {
               if (window.configGame && typeof window.configGame.iniciar === 'function') {
                 window.configGame.iniciar({
