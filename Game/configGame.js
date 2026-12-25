@@ -8,16 +8,12 @@ window.configGame = {
  nombreJuego: "Binarias RGS",
  
  mostrarPortada: true,
- arrancarConLobby: true,
+ arrancarConLobby: false,
  
  lobby: {
-  imagen: '/assets/img/lobby.png',
+  imagen: '',
   giro: { maxAngulo: 18, sensibilidad: 1.2, centradoInicial: true, rebote: true },
-  zonas: [
-   { id: 'como', accion: 'comojugar', top: 35.315, left: 0.470266, width: 23.0597, height: 45.6558 },
-   { id: 'jugar', accion: 'jugar', top: 28.2067, left: 35.6853, width: 28.4512, height: 57.3958 },
-   { id: 'ranking', accion: 'ranking', top: 34.3457, left: 76.8944, width: 22.0901, height: 45.2795 }
-  ]
+  zonas: []
  },
  
  tickMs: 200,
