@@ -6,7 +6,6 @@ window.RGS.Audio = {
  _listo: false,
  _musicaActiva: false,
  _mute: false,
- _enSegundoPlano: false,
  
  init: function() {
   if (this._listo || !window.Howl) return;
@@ -41,35 +40,34 @@ window.RGS.Audio = {
    onloaderror: () => console.warn('Música no encontrada: musica_lobby.mp3')
   });
   
-  this._configurarSegundoPlano();
+  /* Pausar al salir / reanudar al volver */
+  document.addEventListener('visibilitychange', () => {
+   if (document.hidden) {
+    this._pausarTodo();
+   } else {
+    this._reanudarTodo();
+   }
+  });
+  window.addEventListener('pagehide', () => this._pausarTodo());
+  window.addEventListener('blur', () => this._pausarTodo());
+  window.addEventListener('focus', () => this._reanudarTodo());
  },
  
- _configurarSegundoPlano: function() {
-  if (this._segundoPlanoConfigurado) return;
-  this._segundoPlanoConfigurado = true;
-  
-  const pausar = () => {
-   this._enSegundoPlano = true;
-   if (this.musica && this.musica.playing()) {
-    try { this.musica.pause(); } catch (e) {}
-   }
-  };
-  
-  const reanudar = () => {
-   if (!this._enSegundoPlano) return;
-   this._enSegundoPlano = false;
-   if (this._musicaActiva && !this._mute && this.musica) {
-    try { this.musica.play(); } catch (e) {}
-   }
-  };
-  
-  document.addEventListener('visibilitychange', () => {
-   if (document.hidden) pausar();
-   else reanudar();
+ /* ===== PAUSA / REANUDACIÓN GLOBAL ===== */
+ _pausarTodo: function() {
+  if (this.musica && this._musicaActiva) {
+   try { this.musica.pause(); } catch (e) {}
+  }
+  Object.keys(this.sonidos).forEach(k => {
+   try { if (this.sonidos[k].playing()) this.sonidos[k].pause(); } catch (e) {}
   });
-  
-  window.addEventListener('blur', pausar);
-  window.addEventListener('focus', reanudar);
+ },
+ 
+ _reanudarTodo: function() {
+  if (this._mute) return;
+  if (this._musicaActiva && this.musica) {
+   try { this.musica.play(); } catch (e) {}
+  }
  },
  
  /* ===== EFECTOS ===== */
@@ -95,7 +93,8 @@ window.RGS.Audio = {
   if (!this._listo) this.init();
   if (!this.musica) return;
   this._musicaActiva = true;
-  if (this._mute || this._enSegundoPlano) return;
+  if (this._mute) return;
+  if (document.hidden) return;
   try { this.musica.play(); } catch (e) {}
  },
  
@@ -111,7 +110,7 @@ window.RGS.Audio = {
   if (this._mute) {
    if (this.musica) try { this.musica.pause(); } catch (e) {}
   } else {
-   if (this._musicaActiva && this.musica && !this._enSegundoPlano) try { this.musica.play(); } catch (e) {}
+   if (this._musicaActiva && this.musica) try { this.musica.play(); } catch (e) {}
   }
   return this._mute;
  },
