@@ -40,7 +40,8 @@ window.RGS.Audio = {
    onloaderror: () => console.warn('Música no encontrada: musica_lobby.mp3')
   });
   
-  /* Pausar al salir / reanudar al volver */
+  /* Listeners de pausa desactivados temporalmente para diagnosticar */
+  /*
   document.addEventListener('visibilitychange', () => {
    if (document.hidden) {
     this._pausarTodo();
@@ -51,6 +52,7 @@ window.RGS.Audio = {
   window.addEventListener('pagehide', () => this._pausarTodo());
   window.addEventListener('blur', () => this._pausarTodo());
   window.addEventListener('focus', () => this._reanudarTodo());
+  */
  },
  
  /* ===== PAUSA / REANUDACIÓN GLOBAL ===== */
@@ -94,7 +96,7 @@ window.RGS.Audio = {
   if (!this.musica) return;
   this._musicaActiva = true;
   if (this._mute) return;
-  if (document.hidden) return;
+  /* if (document.hidden) return; */  // desactivado temporalmente
   try { this.musica.play(); } catch (e) {}
  },
  
