@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Estado del Proyecto — RGSoria's Solutions</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; background: #0a1424; font-family: sans-serif; color: #f5f7fa; line-height: 1.5; }
+  body { padding: 24px 16px 60px; }
+  .contenedor { max-width: 960px; margin: 0 auto; }
+  .header { text-align: center; padding: 30px 20px; background: linear-gradient(135deg, #13223a 0%, #0a1424 100%); border: 1px solid rgba(255,140,26,0.3); border-radius: 20px; margin-bottom: 30px; }
+  .header .etiqueta { font-family: monospace; font-size: 0.7rem; color: #ff8c1a; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 10px; }
+  .header h1 { font-size: 2rem; font-weight: 900; text-transform: uppercase; margin-bottom: 8px; }
+  .header .sub { font-size: 0.85rem; color: #8a99ad; font-style: italic; }
+  .header .linea { width: 80px; height: 3px; background: linear-gradient(90deg, transparent, #ff8c1a, transparent); margin: 16px auto 0; }
+  .seccion { background: rgba(19,34,58,0.65); border: 1px solid rgba(255,140,26,0.2); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+  .seccion h2 { font-size: 1.15rem; font-weight: 900; color: #ff8c1a; text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+  .seccion h2 .numero { font-family: monospace; font-size: 0.85rem; color: #0a1424; background: #ff8c1a; padding: 3px 10px; border-radius: 20px; font-weight: 800; }
+  .seccion h3 { font-size: 0.95rem; font-weight: 800; color: #b6ff2e; margin: 18px 0 8px; text-transform: uppercase; }
+  .seccion ul, .seccion ol { margin: 10px 0 14px 20px; font-size: 0.85rem; color: #c8d2e0; }
+  .seccion ul li, .seccion ol li { margin-bottom: 6px; }
+  .seccion ul li strong, .seccion ol li strong { color: #f5f7fa; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 10px 0 16px; }
+  th { background: rgba(255,140,26,0.18); color: #ff8c1a; font-weight: 800; text-transform: uppercase; padding: 10px 8px; text-align: left; font-family: monospace; font-size: 0.68rem; }
+  td { padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.06); color: #c8d2e0; vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+  td strong { color: #f5f7fa; }
+  .nota { background: rgba(182,255,46,0.08); border-left: 3px solid #b6ff2e; border-radius: 8px; padding: 12px 14px; margin: 14px 0; font-size: 0.78rem; color: #c8d2e0; }
+  .nota strong { color: #b6ff2e; }
+  .alerta { background: rgba(255,77,77,0.08); border-left: 3px solid #ff4d4d; border-radius: 8px; padding: 12px 14px; margin: 14px 0; font-size: 0.78rem; color: #c8d2e0; }
+  .alerta strong { color: #ff4d4d; }
+  .check { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+  .ok { background: #26a69a; }
+  .warn { background: #ffb74d; }
+  .no { background: #ff4d4d; }
+  code { font-family: monospace; font-size: 0.72rem; background: rgba(255,255,255,0.07); padding: 1px 5px; border-radius: 4px; color: #f5c542; }
+  .footer { text-align: center; font-family: monospace; font-size: 0.68rem; color: #8a99ad; margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(255,140,26,0.2); }
+  .footer strong { color: #ff8c1a; }
+  @media (max-width: 600px) { body { padding: 12px 8px 40px; } .header h1 { font-size: 1.5rem; } .seccion { padding: 16px; } table { font-size: 0.68rem; } th, td { padding: 6px 4px; } }
+</style>
+</head>
+<body>
+<div class="contenedor">
+
+  <div class="header">
+    <div class="etiqueta">Documento Técnico · Versión 3.2</div>
+    <h1>Estado del Proyecto</h1>
+    <div class="sub">Binarias RGS · El Club de los Emprendedores · RGSoria's Solutions</div>
+    <div class="linea"></div>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">01</span> Ficha del Proyecto</h2>
+    <table>
+      <tbody>
+        <tr><td><strong>Juego activo</strong></td><td>Binarias RGS (El Club de los Emprendedores — trading de opciones binarias)</td></tr>
+        <tr><td><strong>Stack</strong></td><td>HTML + CSS + JS vanilla + Canvas 2D</td></tr>
+        <tr><td><strong>SDKs</strong></td><td>Telegram WebApp · Adsun · Howler · GSAP · SweetAlert2 · Lucide</td></tr>
+        <tr><td><strong>Hosting</strong></td><td>GitHub directo (<code>RGS-TELEGRAMGAME</code>) + jsDelivr para imagen si se usa</td></tr>
+        <tr><td><strong>Estado</strong></td><td>Jugable en Telegram. En ajuste de portada, imagen IndexedDB y vertical forzado.</td></tr>
+        <tr><td><strong>Equipo</strong></td><td>Ver <code>EQUIPO.html</code> (Sera, Mary, Danny, Betty, Sony, Camila, Jonny)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">02</span> Flujo Actual del Juego</h2>
+    <ol>
+      <li><strong>Splash azul</strong> (index.html, 2.5s + fade 0.8s).</li>
+      <li><strong>Portada de serie</strong> (index.html): imagen <code>./assets/img/lobby.png</code> a pantalla completa + spinner.</li>
+      <li>Botón <strong>COMENZAR</strong> centrado abajo cuando todo carga.</li>
+      <li>Al pulsar → arranca música del lobby y entra al <strong>lobby 3D</strong>.</li>
+      <li><strong>Lobby 3D</strong>: panorama con giro, título, subtítulo, mute y zonas invisibles (PLAY, HOW TO PLAY, RANKINGS).</li>
+      <li>PLAY → <strong>juego</strong> (gráfico, jugadas, modales).</li>
+      <li>Botón ← en el juego → vuelve al lobby.</li>
+    </ol>
+    <div class="nota"><strong>Index intocable</strong> entre juegos de la serie. Cada juego solo cambia su <code>assets/img/lobby.png</code> y su <code>configGame.js</code>.</div>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">03</span> Estructura de Archivos</h2>
+
+    <h3>Core (raíz)</h3>
+    <table>
+      <thead><tr><th>Archivo</th><th>Responsabilidad</th></tr></thead>
+      <tbody>
+        <tr><td><code>index.html</code></td><td>Shell del juego: SDKs, splash azul, portada de serie (imagen + spinner + botón COMENZAR), arranque, servicios del core.</td></tr>
+        <tr><td><code>Game/configGame.js</code></td><td>Configuración del juego. <code>mostrarPortada: false</code>, <code>arrancarConLobby: true</code>.</td></tr>
+        <tr><td><code>Game/game.js</code></td><td>Orquestador: arranca en lobby, conecta botones, intervalos, menús.</td></tr>
+        <tr><td><code>Game/html.js</code></td><td>Plantilla HTML del juego.</td></tr>
+        <tr><td><code>Game/estilos.js</code></td><td>CSS del juego (corregir las dos últimas reglas <code>#btn-stats</code> sin espacios).</td></tr>
+        <tr><td><code>Game/estilos_lobby.js</code></td><td>CSS del lobby. Debe incluir <strong>orientación vertical forzada</strong> (landscape ≤1024px rotado 90°).</td></tr>
+        <tr><td><code>Game/imgdb.js</code></td><td><strong>Pendiente crear.</strong> Utilidad IndexedDB para guardar imágenes como base64. Clave: <code>lobby</code>.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Gráfico y mercado</h3>
+    <table>
+      <thead><tr><th>Archivo</th><th>Responsabilidad</th></tr></thead>
+      <tbody>
+        <tr><td><code>Game/mercado.js</code></td><td>Motor de precios. 100 velas iniciales, tick, cierre real, cambio de tendencia aleatoria.</td></tr>
+        <tr><td><code>Game/grafico.js</code></td><td>Dibujo. 50 velas visibles, MM10/MM20, línea precio, apertura con etiqueta, eje precio redondo, eje tiempo desplazable.</td></tr>
+        <tr><td><code>Game/analizador.js</code></td><td>Análisis con 100 velas. Dirección por cruce MM10/MM20 con margen.</td></tr>
+        <tr><td><code>Game/banco_velas.js</code></td><td>Banco de velas individuales.</td></tr>
+        <tr><td><code>Game/banco_patrones.js</code></td><td>~90 patrones (1 a 5 velas).</td></tr>
+        <tr><td><code>Game/gaps.js</code></td><td>Gaps aleatorios (en evaluación).</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Jugadas y economía</h3>
+    <table>
+      <thead><tr><th>Archivo</th><th>Responsabilidad</th></tr></thead>
+      <tbody>
+        <tr><td><code>Game/jugadas.js</code></td><td>Jugadas, racha (+50% con 3 aciertos), barra tendencia, historial, jugada huérfana, modales Broken/Tienda/Banco/Nivel/Stats/Compartir.</td></tr>
+        <tr><td><code>Game/estado.js</code></td><td>Estado persistente (nivel, ganancias, racha, stats).</td></tr>
+        <tr><td><code>Game/ranking.js</code></td><td>Ranking semanal local (pendiente backend).</td></tr>
+        <tr><td><code>Game/animaciones.js</code></td><td>GSAP: pop, shake, volar, flash, press.</td></tr>
+        <tr><td><code>Game/audio.js</code></td><td>Howler: 8 efectos + música lobby + mute + pausa al cambiar pestaña.</td></tr>
+        <tr><td><code>Game/haptics.js</code></td><td>Vibración Telegram.</td></tr>
+        <tr><td><code>Game/marquesina.js</code></td><td>Banner TOP 10.</td></tr>
+        <tr><td><code>Game/lobby.js</code></td><td>Lobby 3D reutilizable. Sin botón COMENZAR. Pendiente usar IndexedDB para la imagen.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">04</span> Estado Actual por Módulo</h2>
+    <table>
+      <thead><tr><th>Módulo</th><th>Estado</th></tr></thead>
+      <tbody>
+        <tr><td>Splash azul + portada en index</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Lobby 3D (giro, zonas, música, mute)</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Generación 100 velas + continuación 101</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Gráfico con MM10/MM20 + ejes</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Analizador alineado MM10/MM20</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Jugadas y modales</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Racha +50% con 3 aciertos</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Estadísticas personales</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Compartir</td><td><span class="check ok"></span>Estable (URL placeholder)</td></tr>
+        <tr><td>Sonido + música + mute</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Haptics</td><td><span class="check ok"></span>Estable</td></tr>
+        <tr><td>Ranking local</td><td><span class="check ok"></span>Estable (pendiente backend)</td></tr>
+        <tr><td>Adsun (anuncios)</td><td><span class="check warn"></span>Fallando en Telegram — debug activado</td></tr>
+        <tr><td>Imagen lobby (IndexedDB)</td><td><span class="check no"></span>Pendiente crear <code>imgdb.js</code> + integrar</td></tr>
+        <tr><td>Orientación vertical forzada</td><td><span class="check no"></span>Pendiente en <code>estilos_lobby.js</code> y <code>index.html</code></td></tr>
+        <tr><td>Gaps</td><td><span class="check warn"></span>En evaluación</td></tr>
+        <tr><td>Backend Economía/Ranking</td><td><span class="check no"></span>Pendiente</td></tr>
+        <tr><td>Evento Año Nuevo</td><td><span class="check no"></span>Pendiente (1–5 enero)</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">05</span> Reglas de Trabajo</h2>
+    <ul>
+      <li><strong>No inventar:</strong> si algo se probó en test aislado, se copia literal al juego real.</li>
+      <li><strong>Una responsabilidad por archivo.</strong></li>
+      <li><strong>No limpiar estado al final</strong> de generaciones; limpiar al principio.</li>
+      <li><strong>Probar en aislado</strong> antes de integrar.</li>
+      <li><strong>No romper</strong> lo que ya funciona.</li>
+      <li><strong>Index intocable</strong> entre juegos: solo cambia <code>assets/img/lobby.png</code> y <code>configGame.js</code>.</li>
+      <li><strong>Ningún área toca archivos de otra</strong>: todo cambio cruzado pasa por Sera.</li>
+      <li><strong>Actualizar este documento</strong> al cerrar cada cambio.</li>
+    </ul>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">06</span> Cambios Recientes</h2>
+    <ul>
+      <li>Portada movida al <code>index.html</code> con spinner + botón COMENZAR.</li>
+      <li>Eliminada la portada vieja de <code>game.js</code> y el botón COMENZAR dentro del lobby.</li>
+      <li>Corregido error de sintaxis en <code>game.js</code> (línea <code>imagen:</code> suelta).</li>
+      <li>Corregida URL de imagen en <code>configGame.js</code>: <code>RGS-TELEGRAMGAME</code> (con M).</li>
+      <li><code>lobby.js</code> usa <code>config.lobby.imagen</code> directo.</li>
+      <li>Adsun con <code>debug: true</code> para diagnosticar.</li>
+      <li>Racha, modal de nivel, modal de stats, botón compartir.</li>
+      <li>Analizador alineado a MM10/MM20 y 100 velas.</li>
+      <li>Vertical forzado y portada sin "a pedazos": <strong>en diseño</strong> (ver pendientes).</li>
+    </ul>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">07</span> Pendientes (prioridad)</h2>
+    <table>
+      <thead><tr><th>#</th><th>Tarea</th></tr></thead>
+      <tbody>
+        <tr><td><strong>1</strong></td><td><strong>Crear <code>Game/imgdb.js</code></strong> (IndexedDB base64) y usarlo en portada y lobby para que la imagen cargue una sola vez.</td></tr>
+        <tr><td><strong>2</strong></td><td><strong>Vertical forzado:</strong> en <code>estilos_lobby.js</code> y <code>index.html</code>, rotar 90° si <code>landscape</code> y ancho ≤1024px.</td></tr>
+        <tr><td><strong>3</strong></td><td><strong>Portada:</strong> esperar <code>onload</code> de la imagen antes de mostrar la portada (evitar "a pedazos") y recién entonces cargar módulos.</td></tr>
+        <tr><td><strong>4</strong></td><td>Diagnosticar/arreglar Adsun en Telegram (revisar consola con debug).</td></tr>
+        <tr><td><strong>5</strong></td><td>Registrar URL de la Mini App en @BotFather (<code>/newapp</code>).</td></tr>
+        <tr><td><strong>6</strong></td><td>Backend Economía/Ranking (definir hosting).</td></tr>
+        <tr><td><strong>7</strong></td><td>Evento Año Nuevo (1–5 enero) con multiplicador temporal.</td></tr>
+        <tr><td><strong>8</strong></td><td>Evaluar <code>gaps.js</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">08</span> Cómo Probar Rápido</h2>
+    <ul>
+      <li>Abrir <code>index.html</code> en Telegram o navegador.</li>
+      <li>Splash azul → portada (imagen + spinner) → botón COMENZAR → lobby 3D.</li>
+      <li>En lobby: deslizar para girar, tocar PLAY para jugar.</li>
+      <li>En juego: ARRIBA/ABAJO → jugada → modal.</li>
+      <li>Botón ← arriba izquierda → vuelve al lobby.</li>
+    </ul>
+    <div class="nota"><strong>Nota:</strong> el proyecto se sirve directo desde GitHub. Si la imagen se carga por jsDelivr, el repo debe ser público y rama <code>main</code>.</div>
+  </div>
+
+  <div class="seccion">
+    <h2><span class="numero">09</span> Cómo Actualizar entre Chats</h2>
+    <ol>
+      <li>Al empezar un chat nuevo: pegar este <code>PROYECTO.html</code> + solo el archivo a tocar.</li>
+      <li>Al cerrar un cambio: actualizar "Estado actual" y "Cambios recientes".</li>
+      <li>Si el chat se corta: pegar este documento y seguir.</li>
+      <li>No pegar archivos enormes si no se tocan (<code>banco_patrones.js</code>, <code>banco_velas.js</code>, <code>index.html</code> con Base64) para no superar el límite.</li>
+    </ol>
+    <div class="alerta"><strong>Regla de oro:</strong> leer este documento antes de cambiar cualquier archivo.</div>
+  </div>
+
+  <div class="footer">
+    <strong>RGSoria's Solutions</strong> · Estado del Proyecto · Binarias RGS<br>
+    Versión 3.2 · Documento vivo — actualizar al cerrar cada cambio
+  </div>
+
+</div>
+</body>
+</html>
