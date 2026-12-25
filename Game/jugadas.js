@@ -288,7 +288,16 @@ window.RGS.Jugadas = {
         this._mostrarSubidaNivel(game, nivelDespues);
       }
 
-      if (window.RGS.Core.Economia.obtenerSaldo() < 10) this._mostrarBanco(game);
+      const saldo = window.RGS.Core.Economia.obtenerSaldo();
+      const deuda = window.RGS.Core.Economia.deuda || 0;
+
+      if (saldo <= 0) {
+        if (deuda === 0) {
+          this._mostrarBanco(game);
+        } else {
+          this._mostrarGameOver(game);
+        }
+      }
     }
   },
 
@@ -413,14 +422,36 @@ window.RGS.Jugadas = {
       modal.remove();
       try {
         for (let i = 0; i < anuncios; i++) await window.RGS.Core.Ads.mostrarRecompensa();
-        window.RGS.Core.Economia.agregar(inyeccion);
+        window.RGS.Core.Economia.pedirPrestamo(inyeccion);
         game._actualizarSaldoUI();
-        window.RGS.Notificar(`🏛️ Recibiste ${inyeccion} 🪙 del banco`);
+        window.RGS.Notificar(`🏛️ Préstamo recibido: +${inyeccion} 🪙 (deuda ${window.RGS.Core.Economia.deuda})`);
         if (window.RGS.Audio) window.RGS.Audio.playBono();
       } catch (e) { window.RGS.Notificar('No se completó el anuncio'); }
     });
 
     modal.querySelector('#btn-banco-no').addEventListener('click', () => {
+      if (window.RGS.Audio) window.RGS.Audio.playCerrar();
+      modal.remove();
+    });
+  },
+
+  /* ===== MODAL: GAME OVER ===== */
+  _mostrarGameOver: function(game) {
+    const modal = document.createElement('div');
+    modal.className = 'rgs-modal-anuncio visible';
+    modal.innerHTML = `
+      <div class="rgs-modal-caja">
+        <div class="rgs-modal-titulo">💀 Juego terminado</div>
+        <div class="rgs-modal-texto">
+          Te quedaste sin saldo y ya tienes deuda pendiente.<br><br>
+          <strong>Deuda actual:</strong> ${window.RGS.Core.Economia.deuda} 🪙<br><br>
+          Has llegado al final del camino. Inténtalo de nuevo más tarde.
+        </div>
+        <button class="rgs-modal-btn ver" id="btn-gameover-cerrar">Cerrar</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    modal.querySelector('#btn-gameover-cerrar').addEventListener('click', () => {
       if (window.RGS.Audio) window.RGS.Audio.playCerrar();
       modal.remove();
     });
@@ -546,7 +577,7 @@ window.RGS.Jugadas = {
       el.innerHTML = hist.map(r => `
         <div class="hist-item">
           <span>${r.direccion === 'arriba' ? '⬆️' : '⬇️'} ${r.activo} — ${r.monto} 🪙</span>
-          <span class="${r.gano ? 'hist-gana' : 'hist-pierde'}">${r.gano ? 'GANÓ' : 'PERDIÓ'}</span>
+          <span class="${r.gano ? 'hist-gana' : 'hist-perdie'}">${r.gano ? 'GANÓ' : 'PERDIÓ'}</span>
         </div>
       `).join('');
     } catch (e) {}
