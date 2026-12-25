@@ -1,7 +1,7 @@
 /* =========================================================
    configGame.js — Configuración + arranque del juego
    Toma el mando cuando index.html le entrega el control.
-   Versión: 3.0
+   Versión: 3.1
    Ruta: Game/configGame.js
    ========================================================= */
 
@@ -74,6 +74,10 @@ window.configGame = {
     const spinner = recursos.spinner;
     const btnComenzar = recursos.btnComenzar;
     const portada = recursos.portada;
+    const lobbyBase64 = recursos.lobbyBase64;
+
+    /* Precargar audio (mp3) mientras el spinner está visible */
+    if (window.RGS.Audio) window.RGS.Audio.init();
 
     /* Cargar en paralelo: game.js y accesorios.js */
     let pendientes = 2;
@@ -88,13 +92,19 @@ window.configGame = {
         btnComenzar.addEventListener('click', function () {
           if (window.RGS.Audio) window.RGS.Audio.iniciarMusicaLobby();
           portada.classList.remove('visible');
-          /* Montar lobby (lo hace lobby.js, que ya cargó accesorios.js) */
+
+          /* Montar lobby con la imagen ya cargada */
           if (window.RGS.Lobby) {
             const contenedor = document.getElementById('rgs-canvas') || document.body;
-            window.RGS.Lobby.montar(contenedor, self, function (accion, id) {
-              /* Acciones del lobby: jugar, comojugar, ranking... */
+            window.RGS.Lobby.montar(contenedor, {
+              serie: self.serie,
+              titulo: self.titulo,
+              subtitulo: self.subtitulo,
+              lobby: self.lobby,
+              idJuego: self.idJuego,
+              lobbyBase64: lobbyBase64
+            }, function (accion, id) {
               if (accion === 'jugar') {
-                /* Paso siguiente: activar game.js */
                 console.log('Lobby → Jugar (pendiente activar game.js)');
               } else if (accion === 'comojugar') {
                 console.log('Lobby → Cómo jugar (pendiente)');
