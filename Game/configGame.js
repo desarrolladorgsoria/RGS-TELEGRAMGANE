@@ -9,7 +9,6 @@ window.configGame = {
 
   idJuego: "binarias",
 
-  /* Texto del modal "Cómo jugar" (global, lo pinta el lobby) */
   comoJugar: [
     "Elige un activo y observa el gráfico.",
     "Pulsa ARRIBA o ABAJO según creas que irá el precio.",
@@ -89,7 +88,7 @@ window.configGame = {
           if (window.RGS.Audio) window.RGS.Audio.iniciarMusicaLobby();
           portada.classList.remove('visible');
 
-          Lobby.montar({
+          const lobbyCfg = {
             serie: self.serie,
             titulo: self.titulo,
             subtitulo: self.subtitulo,
@@ -99,9 +98,20 @@ window.configGame = {
             comoJugar: self.comoJugar,
             ranking: self.ranking,
             onAccion: function (accion, id) {
-              if (accion === 'jugar') console.log('Lobby → Jugar (pendiente)');
+              if (accion === 'jugar') {
+                /* Ocultar lobby y arrancar el juego */
+                const lobbyEl = document.getElementById('rgs-lobby');
+                if (lobbyEl) lobbyEl.classList.remove('visible');
+                const contenedor = document.getElementById('rgs-canvas') || document.body;
+                if (window.RGS.Modulos['game']) {
+                  const instancia = new window.RGS.Modulos['game'](window.appConfig);
+                  instancia._lobbyConfig = lobbyCfg;
+                  instancia.arrancar(contenedor);
+                }
+              }
             }
-          });
+          };
+          Lobby.montar(lobbyCfg);
         }, { once: true });
       }
     };
