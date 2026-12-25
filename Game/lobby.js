@@ -60,26 +60,12 @@ window.RGS.Lobby = {
   
   this._panorama = lobby.querySelector('#rgs-lobby-panorama');
   
-  /* Cargar imagen del lobby desde IndexedDB (o descargar si no está) */
-  const idJuego = config.idJuego || 'juego';
-  const claveLobby = window.RGS.ImgDB.claveLobby(idJuego);
-  const urlLobby = (config.lobby && config.lobby.archivo) ? config.lobby.archivo : null;
-  const versionLobby = (config.lobby && config.lobby.version) ? config.lobby.version : null;
-
-  const aplicarFondo = (base64) => {
-    if (base64) {
-      this._panorama.style.backgroundImage = `url('${base64}')`;
-    } else if (config.lobby && config.lobby.imagen) {
-      this._panorama.style.backgroundImage = `url('${config.lobby.imagen}')`;
-    }
-  };
-
-  if (urlLobby && window.RGS.ImgDB) {
-    window.RGS.ImgDB.sincronizar(claveLobby, urlLobby, versionLobby)
-      .then((base64) => aplicarFondo(base64))
-      .catch(() => aplicarFondo(null));
-  } else {
-    aplicarFondo(null);
+  /* Imagen del lobby: ya viene en config.lobbyBase64 (no se vuelve a pedir a imgdb) */
+  const base64 = (config.lobbyBase64) ? config.lobbyBase64 : null;
+  if (base64) {
+    this._panorama.style.backgroundImage = `url('${base64}')`;
+  } else if (config.lobby && config.lobby.imagen) {
+    this._panorama.style.backgroundImage = `url('${config.lobby.imagen}')`;
   }
   
   (config.lobby.zonas || []).forEach(z => {
