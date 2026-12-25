@@ -39,6 +39,17 @@ window.RGS.EstilosLobby = {
         border-radius: 20px; font-family: 'JetBrains Mono', monospace;
         font-size: 0.65rem; z-index: 9500; pointer-events: none; }
 
+      #rgs-lobby-mute { position: fixed; top: 14px; right: 14px; z-index: 9600;
+        width: 36px; height: 36px; border-radius: 50%;
+        background: rgba(15, 28, 48, 0.6); backdrop-filter: blur(6px);
+        border: 1px solid rgba(255,255,255,0.15);
+        color: #c8d2e0; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+        transition: background 0.2s, color 0.2s, opacity 0.2s;
+        opacity: 0.55; }
+      #rgs-lobby-mute:hover { opacity: 1; background: rgba(255,140,26,0.2); color: #ff8c1a; }
+      #rgs-lobby-mute svg { width: 18px; height: 18px; stroke-width: 2; }
+
       #rgs-modal-comojugar { position: fixed; inset: 0; background: rgba(0,0,0,0.85);
         display: none; justify-content: center; align-items: center; z-index: 9800; padding: 20px; }
       #rgs-modal-comojugar.visible { display: flex; }
@@ -52,46 +63,6 @@ window.RGS.EstilosLobby = {
       .rgs-cj-btn { padding: 12px; border-radius: 10px; border: none;
         background: #ff8c1a; color: #0a1424; font-weight: bold;
         font-size: 0.85rem; cursor: pointer; }
-
-      #rgs-lobby-mute { position: fixed; top: 14px; right: 14px; z-index: 9600;
-        width: 36px; height: 36px; border-radius: 50%;
-        background: rgba(15, 28, 48, 0.6); backdrop-filter: blur(6px);
-        border: 1px solid rgba(255,255,255,0.15);
-        color: #c8d2e0; cursor: pointer;
-        display: inline-flex; align-items: center; justify-content: center;
-        transition: background 0.2s, color 0.2s, opacity 0.2s;
-        opacity: 0.55; }
-      #rgs-lobby-mute:hover { opacity: 1; background: rgba(255,140,26,0.2); color: #ff8c1a; }
-      #rgs-lobby-mute svg { width: 18px; height: 18px; stroke-width: 2; }
-
-      #rgs-portada { position: fixed; inset: 0; z-index: 9100;
-        background-size: cover; background-position: center; background-repeat: no-repeat;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
-        text-align: center; padding: 24px; }
-
-      #rgs-portada::before { content: ''; position: absolute; inset: 0;
-        background: rgba(5, 8, 15, 0.62); z-index: -1; }
-
-      #rgs-portada .serie { font-family: 'JetBrains Mono', monospace;
-        font-size: 0.85rem; color: #ffb74d; letter-spacing: 4px; text-transform: uppercase;
-        font-weight: 800; text-shadow: 0 0 8px #000; margin-bottom: 8px; }
-      #rgs-portada .titulo { font-family: 'Outfit', sans-serif; font-size: 3rem;
-        font-weight: 900; color: #f5f7fa; text-transform: uppercase; line-height: 1.1;
-        text-shadow: 0 0 12px #000, 0 2px 6px #000; }
-      #rgs-portada .subtitulo { font-size: 1rem; color: #e0e6ef; font-style: italic;
-        text-shadow: 0 0 8px #000; margin-top: 10px; max-width: 90%; }
-
-      #rgs-portada-comenzar { margin-top: 28px; padding: 16px 48px; border-radius: 34px;
-        background: linear-gradient(135deg, #ff8c1a 0%, #ffb74d 100%);
-        color: #0a1424; font-family: 'Outfit', sans-serif; font-weight: 900;
-        font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase;
-        border: 2px solid rgba(255,255,255,0.4); cursor: pointer;
-        box-shadow: 0 6px 24px rgba(255,140,26,0.5), 0 0 32px rgba(255,140,26,0.3);
-        transition: transform 0.15s ease, box-shadow 0.2s ease;
-        outline: none; -webkit-tap-highlight-color: transparent; }
-      #rgs-portada-comenzar:hover { transform: translateY(-2px);
-        box-shadow: 0 10px 30px rgba(255,140,26,0.6), 0 0 40px rgba(255,140,26,0.45); }
-      #rgs-portada-comenzar:active { transform: scale(0.96); }
     `;
     document.head.appendChild(style);
   }
