@@ -5,18 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>El Club de los Emprendedores — RGSoria's Solutions</title>
 
-  <!-- SDKs -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://api.adsun.io/sdk.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
 
-  <!-- ImgDB (caché de imágenes) -->
   <script src="./Game/imgdb.js"></script>
 
   <style>
-    /* =========================================
-       1.0 RESET Y BASE (FIJO EN EL CORE)
-       ========================================= */
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: 100vw; height: 100vh; overflow: hidden;
@@ -24,31 +19,8 @@
       background: #0a0d14; color: #fff;
       user-select: none; -webkit-user-select: none;
     }
-    #rgs-canvas { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
 
-    /* =========================================
-       2.0 TOASTS
-       ========================================= */
-    #rgs-toast-container {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      z-index: 99999; display: flex; flex-direction: column; gap: 8px;
-      pointer-events: none; width: max-content; max-width: 90vw;
-    }
-    .rgs-toast {
-      background: rgba(6, 21, 45, 0.95); color: #d4ff3f;
-      padding: 10px 20px; border-radius: 30px; font-size: 0.8rem;
-      font-weight: bold; border: 1px solid #d4ff3f;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-      animation: toast-in 0.3s ease-out; text-align: center;
-    }
-    @keyframes toast-in {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* =========================================
-       3.0 BIENVENIDA AZUL (FIJA EN EL CORE)
-       ========================================= */
+    /* ===== BIENVENIDA AZUL ===== */
     #rgs-bienvenida {
       position: fixed; inset: 0; background-color: #0049ae;
       display: flex; justify-content: center; align-items: center;
@@ -65,266 +37,124 @@
       85%  { opacity: 1; transform: scale(1); }
       100% { opacity: 0; transform: scale(1.05); }
     }
+
+    /* ===== PORTADA ===== */
+    #rgs-portada {
+      position: fixed; inset: 0; z-index: 9100;
+      background-size: cover; background-position: center; background-repeat: no-repeat;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+      display: none;
+    }
+    #rgs-portada.visible { display: flex; }
+    #rgs-portada::before {
+      content: ''; position: absolute; inset: 0;
+      background: rgba(5, 8, 15, 0.62); z-index: -1;
+    }
+    #rgs-portada .serie {
+      font-family: monospace; font-size: 0.85rem; color: #ffb74d;
+      letter-spacing: 4px; text-transform: uppercase; font-weight: 800;
+      text-shadow: 0 0 8px #000; margin-bottom: 8px;
+    }
+    #rgs-portada .titulo {
+      font-family: 'Outfit', sans-serif; font-size: 3rem;
+      font-weight: 900; color: #f5f7fa; text-transform: uppercase;
+      line-height: 1.1; text-shadow: 0 0 12px #000, 0 2px 6px #000;
+    }
+    #rgs-portada .subtitulo {
+      font-size: 1rem; color: #e0e6ef; font-style: italic;
+      text-shadow: 0 0 8px #000; margin-top: 10px; max-width: 90%;
+    }
+
+    /* Spinner de la portada */
+    .rgs-portada-spinner {
+      position: absolute; top: 50%; left: 50%;
+      width: 44px; height: 44px; margin: -22px 0 0 -22px;
+      border: 4px solid rgba(255, 140, 26, 0.25);
+      border-top-color: #ff8c1a; border-radius: 50%;
+      animation: rgs-spin 0.9s linear infinite; z-index: 5;
+    }
+    @keyframes rgs-spin { to { transform: rotate(360deg); } }
+
+    /* Botón COMENZAR */
+    #rgs-portada-comenzar {
+      margin-top: 28px; padding: 16px 48px; border-radius: 34px;
+      background: linear-gradient(135deg, #ff8c1a 0%, #ffb74d 100%);
+      color: #0a1424; font-family: 'Outfit', sans-serif; font-weight: 900;
+      font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase;
+      border: 2px solid rgba(255,255,255,0.4); cursor: pointer;
+      box-shadow: 0 6px 24px rgba(255,140,26,0.5), 0 0 32px rgba(255,140,26,0.3);
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
+      outline: none; -webkit-tap-highlight-color: transparent;
+      display: none;
+    }
+    #rgs-portada-comenzar.visible { display: inline-block; }
   </style>
 </head>
 <body>
 
-<!-- BIENVENIDA AZUL (logo se inyecta desde imgdb) -->
 <div id="rgs-bienvenida"></div>
 
-  <!-- CONTENEDOR PRINCIPAL DEL JUEGO -->
-  <div id="rgs-canvas"></div>
+<div id="rgs-portada">
+  <div class="rgs-portada-spinner" id="rgs-portada-spinner"></div>
+  <div class="serie">El Club de los Emprendedores</div>
+  <div class="titulo">Binarias RGS</div>
+  <div class="subtitulo">Piensa como un emprendedor. Opera como un trader.</div>
+  <button id="rgs-portada-comenzar">Comenzar</button>
+</div>
 
-  <!-- CONTENEDOR DE TOASTS -->
-  <div id="rgs-toast-container"></div>
+<script>
+  (function () {
+    'use strict';
+    window.RGS = window.RGS || {};
 
-  <script>
-    (function() {
-      'use strict';
-      window.RGS = window.RGS || {};
-      window.RGS.Modulos = window.RGS.Modulos || {};
-      window.RGS.Core = window.RGS.Core || {};
+    const ID_JUEGO = 'binarias';
 
-      /* =========================================
-         4.0 CONFIGURACIÓN GLOBAL FIJA DEL CORE
-         ========================================= */
-      window.appConfig = {
-        ads: { blockId: "50501", debug: false },
-        musicaFondo: "",
-        noticias: [
-          {
-            titulo: "¡Bienvenido al RGS Multiverse!",
-            fecha: "Hoy",
-            categoria: "Actualización",
-            texto: "El ecosistema ha despertado. Prepárate para construir tu imperio."
-          },
-          {
-            titulo: "La empresa TMG se prepara para lanzar su nuevo microprocesador de 4 core",
-            fecha: "Hoy",
-            categoria: "Tecnología",
-            autor: "Redacción RGS",
-            texto: "Fuentes internas confirman que el nuevo componente requiere una Motherboard Básica para funcionar. Los expertos recomiendan adquirirla antes de que se agoten."
-          }
-        ]
-      };
+    /* Arranque: bienvenida → portada */
+    window.addEventListener('load', function () {
+      const bienvenida = document.getElementById('rgs-bienvenida');
+      const portada = document.getElementById('rgs-portada');
+      const spinner = document.getElementById('rgs-portada-spinner');
+      const btnComenzar = document.getElementById('rgs-portada-comenzar');
 
-      /* =========================================
-         5.0 SERVICIOS DEL CORE
-         ========================================= */
-
-      /* TELEGRAM */
-      window.RGS.Core.Telegram = {
-        app: window.Telegram ? window.Telegram.WebApp : null,
-        init: function() { try { if (this.app) { this.app.ready(); this.app.expand(); } } catch (e) {} },
-        vibrar: function(tipo) { try { if (this.app && this.app.HapticFeedback) this.app.HapticFeedback.impactOccurred(tipo || 'light'); } catch (e) {} }
-      };
-
-      /* ADS */
-      window.RGS.Core.Ads = {
-        controller: null,
-        init: function(blockId, debugMode) {
-          try { if (window.Adsun) this.controller = window.Adsun.init({ blockId: blockId, debug: debugMode }); } catch (e) {}
-        },
-        mostrarRecompensa: function() {
-          return this.controller ? this.controller.show() : Promise.reject('Ads no inicializado');
+      /* 1. Cargar logo y lobby en IndexedDB */
+      window.RGS.ImgDB.cargarTodo(ID_JUEGO).then(function (imgs) {
+        /* 2. Pintar logo en el splash */
+        if (imgs.logo) {
+          const img = document.createElement('img');
+          img.src = imgs.logo;
+          img.alt = "RGSoria's";
+          img.className = 'splash-logo';
+          bienvenida.appendChild(img);
         }
-      };
 
-      /* ECONOMÍA (CON SALDO INICIAL 100 PARA JUGADOR NUEVO) */
-      window.RGS.Core.Economia = {
-        saldo: 0, deuda: 0, saldoInicial: 100, llaveSecreta: 'RGS-GAMECORE-V1-SECRET-KEY', storageKey: 'rgscoin_save',
-        generarHash: function(saldo, timestamp) {
-          const str = saldo + '-' + timestamp + '-' + this.llaveSecreta;
-          let hash = 0;
-          for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash = hash & hash; }
-          return hash.toString(16);
-        },
-        cargar: function() {
-          try {
-            const dataStr = localStorage.getItem(this.storageKey);
-            if (!dataStr) { this.saldo = this.saldoInicial; this.deuda = 0; this.guardar(); return; }
-            const data = JSON.parse(dataStr);
-            if (data.hash !== this.generarHash(data.saldo, data.timestamp)) {
-              this.saldo = this.saldoInicial; this.deuda = 0; localStorage.removeItem(this.storageKey); this.guardar(); return;
+        /* 3. Animación del splash: 2.5s + fade 0.8s */
+        setTimeout(function () {
+          bienvenida.classList.add('oculto');
+          setTimeout(function () {
+            bienvenida.style.display = 'none';
+
+            /* 4. Mostrar portada con lobby */
+            if (imgs.lobby) {
+              portada.style.backgroundImage = "url('" + imgs.lobby + "')";
             }
-            this.saldo = data.saldo || 0; this.deuda = data.deuda || 0;
-          } catch (e) { this.saldo = this.saldoInicial; this.deuda = 0; }
-        },
-        guardar: function() {
-          try {
-            const timestamp = Date.now();
-            localStorage.setItem(this.storageKey, JSON.stringify({
-              saldo: this.saldo, deuda: this.deuda,
-              timestamp: timestamp, hash: this.generarHash(this.saldo, timestamp)
-            }));
-          } catch (e) {}
-        },
-        obtenerSaldo: function() { return this.saldo; },
-        agregar: function(cantidad) {
-          if (cantidad <= 0) return;
-          this.saldo += cantidad; this.guardar();
-          window.dispatchEvent(new CustomEvent('rgs:saldoActualizado', { detail: { saldo: this.saldo } }));
-        },
-        gastar: function(cantidad) {
-          if (cantidad <= 0) return false;
-          if (this.saldo >= cantidad) {
-            this.saldo -= cantidad; this.guardar();
-            window.dispatchEvent(new CustomEvent('rgs:saldoActualizado', { detail: { saldo: this.saldo } }));
-            return true;
-          }
-          return false;
-        },
-        pedirPrestamo: function(cantidad) {
-          this.saldo += cantidad; this.deuda += cantidad; this.guardar();
-          window.dispatchEvent(new CustomEvent('rgs:saldoActualizado', { detail: { saldo: this.saldo } }));
-        },
-        pagarDeuda: function(cantidad) {
-          if (this.saldo >= cantidad && this.deuda >= cantidad) {
-            this.saldo -= cantidad; this.deuda -= cantidad; this.guardar();
-            window.dispatchEvent(new CustomEvent('rgs:saldoActualizado', { detail: { saldo: this.saldo } }));
-            return true;
-          }
-          return false;
-        }
-      };
+            portada.classList.add('visible');
 
-      /* INVENTARIO */
-      window.RGS.Core.Inventario = {
-        itemsComprados: [],
-        cargar: function() { try { const data = localStorage.getItem('rgs_inventario'); if (data) this.itemsComprados = JSON.parse(data); } catch (e) { this.itemsComprados = []; } },
-        guardar: function() { localStorage.setItem('rgs_inventario', JSON.stringify(this.itemsComprados)); },
-        tieneItem: function(id) { return this.itemsComprados.includes(id); },
-        cumpleRequisitos: function(itemConfig) {
-          if (!itemConfig.requisitos || itemConfig.requisitos.length === 0) return true;
-          return itemConfig.requisitos.every(reqId => this.tieneItem(reqId));
-        },
-        agregarItem: function(id) {
-          if (!this.tieneItem(id)) {
-            this.itemsComprados.push(id); this.guardar();
-            window.dispatchEvent(new CustomEvent('rgs:inventarioActualizado'));
-          }
-        }
-      };
-
-      /* AUDIO */
-      window.RGS.Core.Audio = {
-        musicaFondo: null,
-        iniciarMusica: function(ruta) {
-          try { if (window.Howl && !this.musicaFondo) { this.musicaFondo = new Howl({ src: [ruta], loop: true, volume: 0.3 }); this.musicaFondo.play(); } } catch (e) {}
-        },
-        toggleMusica: function() {
-          try { if (this.musicaFondo) { this.musicaFondo.playing() ? this.musicaFondo.pause() : this.musicaFondo.play(); } } catch (e) {}
-        }
-      };
-
-      /* NOTIFICACIONES */
-      window.RGS.Notificar = function(mensaje) {
-        const container = document.getElementById('rgs-toast-container');
-        if (!container) return;
-        const toast = document.createElement('div');
-        toast.className = 'rgs-toast';
-        toast.textContent = mensaje;
-        container.appendChild(toast);
-        setTimeout(function() { toast.remove(); }, 3000);
-      };
-
-      /* ESCENAS */
-      window.RGS.Core.Escenas = {
-        _pantallaActual: 'hub',
-        cambiarA: function(idPantalla) {
-          const pantallas = ['hub', 'tablero', 'tienda', 'banco', 'noticias', 'game-over'];
-          for (let i = 0; i < pantallas.length; i++) {
-            const el = document.getElementById('rgs-' + pantallas[i]);
-            if (el) el.classList.add('rgs-oculto');
-          }
-          const target = document.getElementById('rgs-' + idPantalla);
-          if (target) { target.classList.remove('rgs-oculto'); this._pantallaActual = idPantalla; }
-        },
-        mostrarHub: function() { this.cambiarA('hub'); },
-        mostrarTablero: function() { this.cambiarA('tablero'); },
-        mostrarTienda: function() { this.cambiarA('tienda'); },
-        mostrarBanco: function() { this.cambiarA('banco'); },
-        mostrarNoticias: function() { this.cambiarA('noticias'); },
-        mostrarGameOver: function() { this.cambiarA('game-over'); }
-      };
-
-      /* CARGADOR DE SCRIPTS */
-      window.RGS.Core.cargarScript = function(ruta, callback) {
-        const s = document.createElement('script');
-        s.src = ruta;
-        s.onload = function() { if (callback) callback(); };
-        s.onerror = function() {
-          console.error('❌ No se pudo cargar:', ruta);
-          window.RGS.Notificar('❌ No se pudo cargar ' + ruta);
-        };
-        document.head.appendChild(s);
-      };
-
-      /* =========================================
-         6.0 ARRANQUE DEL JUEGO
-         Splash (logo desde imgdb) → Portada (lobby + spinner) → Módulos → COMENZAR
-         ========================================= */
-      window.RGS.Core.Arranque = {
-        iniciar: function() {
-          const bienvenida = document.getElementById('rgs-bienvenida');
-
-          /* 1. Esperar a que imgdb devuelva el logo (con timeout de 5s) */
-          const logoPromise = (window.RGS.ImgDB)
-            ? window.RGS.ImgDB.sincronizar('logo', './assets/img/logo.txt', null)
-            : Promise.resolve(null);
-
-          logoPromise.then((base64Logo) => {
-            /* 2. Pintar el logo en el splash (si llegó) */
-            if (base64Logo) {
-              const img = document.createElement('img');
-              img.src = base64Logo;
-              img.alt = "RGSoria's";
-              img.className = 'splash-logo';
-              bienvenida.appendChild(img);
-            }
-
-            /* 3. Animación del splash: 2.5s + fade 0.8s (cuenta desde que se pinta el logo) */
-            setTimeout(() => {
-              bienvenida.classList.add('oculto');
-              setTimeout(() => {
-                bienvenida.style.display = 'none';
-                /* 4. Arrancar la carga del juego (portada con spinner) */
-                this._cargarJuego();
-              }, 800);
-            }, 2500);
-          });
-        },
-
-        _cargarJuego: function() {
-          window.RGS.Core.cargarScript('./Game/configGame.js', () => {
-            window.RGS.Core.cargarScript('./Game/game.js', () => {
-              const ModuloGame = window.RGS.Modulos['game'];
-              if (!ModuloGame) {
-                console.error('❌ No se registró Game/game.js como RGS.Modulos["game"]');
-                return;
-              }
-              const instancia = new ModuloGame(window.appConfig);
-              instancia.render(document.getElementById('rgs-canvas'));
-            });
-          });
-        }
-      };
-
-      /* =========================================
-         7.0 INICIAR EL CORE
-         ========================================= */
-      window.addEventListener('load', () => {
-        const config = window.appConfig || {};
-        window.RGS.Core.Telegram.init();
-        if (config.ads) window.RGS.Core.Ads.init(config.ads.blockId, config.ads.debug);
-        window.RGS.Core.Economia.cargar();
-        window.RGS.Core.Inventario.cargar();
-        try { if (config.musicaFondo) window.RGS.Core.Audio.iniciarMusica(config.musicaFondo); } catch (e) {}
-
-        window.RGS.Core.Arranque.iniciar();
+            /* 5. Cuando el lobby está listo → ocultar spinner y mostrar COMENZAR */
+            spinner.style.display = 'none';
+            btnComenzar.classList.add('visible');
+          }, 800);
+        }, 2500);
+      }).catch(function (err) {
+        console.error('Error cargando imágenes:', err);
+        /* Si falla, mostramos portada igual sin imagen */
+        bienvenida.style.display = 'none';
+        portada.classList.add('visible');
+        spinner.style.display = 'none';
+        btnComenzar.classList.add('visible');
       });
-
-    })();
-  </script>
+    });
+  })();
+</script>
 </body>
 </html>
