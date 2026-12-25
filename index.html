@@ -42,29 +42,10 @@
     #rgs-portada {
       position: fixed; inset: 0; z-index: 9100;
       background-size: cover; background-position: center; background-repeat: no-repeat;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px;
       display: none;
+      align-items: center; justify-content: center;
     }
     #rgs-portada.visible { display: flex; }
-    #rgs-portada::before {
-      content: ''; position: absolute; inset: 0;
-      background: rgba(5, 8, 15, 0.62); z-index: -1;
-    }
-    #rgs-portada .serie {
-      font-family: monospace; font-size: 0.85rem; color: #ffb74d;
-      letter-spacing: 4px; text-transform: uppercase; font-weight: 800;
-      text-shadow: 0 0 8px #000; margin-bottom: 8px;
-    }
-    #rgs-portada .titulo {
-      font-family: 'Outfit', sans-serif; font-size: 3rem;
-      font-weight: 900; color: #f5f7fa; text-transform: uppercase;
-      line-height: 1.1; text-shadow: 0 0 12px #000, 0 2px 6px #000;
-    }
-    #rgs-portada .subtitulo {
-      font-size: 1rem; color: #e0e6ef; font-style: italic;
-      text-shadow: 0 0 8px #000; margin-top: 10px; max-width: 90%;
-    }
 
     /* Spinner de la portada */
     .rgs-portada-spinner {
@@ -76,9 +57,10 @@
     }
     @keyframes rgs-spin { to { transform: rotate(360deg); } }
 
-    /* Botón COMENZAR */
+    /* Botón continuar */
     #rgs-portada-comenzar {
-      margin-top: 28px; padding: 16px 48px; border-radius: 34px;
+      position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
+      padding: 16px 48px; border-radius: 34px;
       background: linear-gradient(135deg, #ff8c1a 0%, #ffb74d 100%);
       color: #0a1424; font-family: 'Outfit', sans-serif; font-weight: 900;
       font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase;
@@ -97,10 +79,7 @@
 
 <div id="rgs-portada">
   <div class="rgs-portada-spinner" id="rgs-portada-spinner"></div>
-  <div class="serie">El Club de los Emprendedores</div>
-  <div class="titulo">Binarias RGS</div>
-  <div class="subtitulo">Piensa como un emprendedor. Opera como un trader.</div>
-  <button id="rgs-portada-comenzar">Comenzar</button>
+  <button id="rgs-portada-comenzar">Continuar</button>
 </div>
 
 <script>
@@ -110,7 +89,6 @@
 
     const ID_JUEGO = 'binarias';
 
-    /* Arranque: bienvenida → portada */
     window.addEventListener('load', function () {
       const bienvenida = document.getElementById('rgs-bienvenida');
       const portada = document.getElementById('rgs-portada');
@@ -140,14 +118,13 @@
             }
             portada.classList.add('visible');
 
-            /* 5. Cuando el lobby está listo → ocultar spinner y mostrar COMENZAR */
+            /* 5. Cuando el lobby está listo → ocultar spinner y mostrar botón */
             spinner.style.display = 'none';
             btnComenzar.classList.add('visible');
           }, 800);
         }, 2500);
       }).catch(function (err) {
         console.error('Error cargando imágenes:', err);
-        /* Si falla, mostramos portada igual sin imagen */
         bienvenida.style.display = 'none';
         portada.classList.add('visible');
         spinner.style.display = 'none';
