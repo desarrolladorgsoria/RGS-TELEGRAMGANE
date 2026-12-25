@@ -128,8 +128,8 @@ window.RGS.Estilos = {
       .rgs-modal-btn { padding: 12px; border-radius: 10px; border: none; font-weight: bold; font-size: 0.85rem; cursor: pointer; }
       .rgs-modal-btn.ver { background: #2ea6ff; color: #fff; }
       .rgs-modal-btn.no { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
-      #btn - stats { padding: 7 px 10 px; }
-      #btn - stats i { width: 16 px;height: 16 px; }
+      #btn-stats { padding: 7px 10px; }
+      #btn-stats i { width: 16px; height: 16px; }
     `;
     document.head.appendChild(style);
   }
