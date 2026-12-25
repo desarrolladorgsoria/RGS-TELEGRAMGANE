@@ -1,6 +1,6 @@
 /* =========================================================
-   game.js — Orquestador (portada → lobby → juego)
-   Versión: 2.9
+   game.js — Orquestador (portada → juego)
+   Versión: 3.0
    Ruta: Game/game.js
    ========================================================= */
 
@@ -47,9 +47,7 @@ window.RGS.Modulos['game'] = class {
       './Game/grafico.js',
       './Game/jugadas.js',
       './Game/ranking.js',
-      './Game/marquesina.js',
-      './Game/lobby.js',
-      './assets/img/lobby_img.js'
+      './Game/marquesina.js'
     ];
     const cargar = (i) => {
       if (i >= lista.length) { this._modulosListos = true; return cb(); }
@@ -79,8 +77,6 @@ window.RGS.Modulos['game'] = class {
 
     if (cfg.mostrarPortada) {
       this._mostrarPortada();
-    } else if (cfg.arrancarConLobby && cfg.lobby && window.RGS.Lobby) {
-      this._mostrarLobby();
     } else {
       this._arrancarJuego();
     }
@@ -93,8 +89,7 @@ window.RGS.Modulos['game'] = class {
 
     const portada = document.createElement('div');
     portada.id = 'rgs-portada';
-    const imagenFinal = (window.RGS && window.RGS.IMAGEN_LOBBY) ? window.RGS.IMAGEN_LOBBY : cfg.lobby.imagen;
-    portada.style.backgroundImage = `url('${imagenFinal}')`;
+    portada.style.background = 'radial-gradient(circle at 50% 30%, #1a3a6b 0%, #0a0d14 70%)';
     portada.innerHTML = `
       <div class="serie">${cfg.serie || ''}</div>
       <div class="titulo">${cfg.titulo || ''}</div>
@@ -106,58 +101,7 @@ window.RGS.Modulos['game'] = class {
     portada.querySelector('#rgs-portada-comenzar').addEventListener('click', () => {
       if (window.RGS.Audio) window.RGS.Audio.playClick();
       portada.remove();
-      this._mostrarLobby();
-    });
-  }
-
-  /* ===== LOBBY ===== */
-  _mostrarLobby() {
-    const cfg = this.cfg;
-    window.RGS.Lobby.montar(this.contenedor, {
-      serie: cfg.serie,
-      titulo: cfg.titulo,
-      subtitulo: cfg.subtitulo,
-      lobby: cfg.lobby
-    }, (accion, id) => {
-      if (window.RGS.Audio) window.RGS.Audio.playClick();
-      if (accion === 'jugar') {
-        window.RGS.Lobby.desmontar();
-        this._arrancarJuego();
-      } else if (accion === 'comojugar') {
-        this._abrirComoJugar();
-      } else if (accion === 'ranking') {
-        window.RGS.Notificar('El ranking se desbloquea al jugar. Pulsa JUGAR.');
-      }
-    });
-  }
-
-  _abrirComoJugar() {
-    let modal = document.getElementById('rgs-modal-comojugar');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'rgs-modal-comojugar';
-      modal.innerHTML = `
-        <div class="rgs-cj-caja">
-          <div class="rgs-cj-titulo">Cómo jugar</div>
-          <div class="rgs-cj-texto">
-            <strong>1.</strong> Elige un activo y observa el gráfico.<br>
-            <strong>2.</strong> Pulsa <strong>ARRIBA</strong> o <strong>ABAJO</strong> según creas que irá el precio.<br>
-            <strong>3.</strong> La jugada se cierra tras el tiempo elegido.<br>
-            <strong>4.</strong> Si aciertas, ganas tu apuesta × <strong>1.8</strong>.<br>
-            <strong>5.</strong> Al ganar puedes multiplicar con anuncios (Broken).<br>
-            <strong>6.</strong> Al perder, la Tienda te da un bono de recuperación.<br>
-            <strong>7.</strong> Si te arruinas, el Banco te da una inyección de capital.<br>
-            <strong>8.</strong> Si aciertas 3 seguidas, ganas un bonus del <strong>+50%</strong>.
-          </div>
-          <button class="rgs-cj-btn" id="rgs-cj-cerrar">Cerrar</button>
-        </div>
-      `;
-      document.body.appendChild(modal);
-    }
-    modal.classList.add('visible');
-    modal.querySelector('#rgs-cj-cerrar').addEventListener('click', () => {
-      if (window.RGS.Audio) window.RGS.Audio.playCerrar();
-      modal.classList.remove('visible');
+      this._arrancarJuego();
     });
   }
 
@@ -263,7 +207,7 @@ window.RGS.Modulos['game'] = class {
     this.jugadaActiva = null;
     this._juegoIniciado = false;
 
-    this._mostrarLobby();
+    this._mostrarPortada();
   }
 
   _registrarEvento(el, tipo, fn) {
@@ -433,7 +377,6 @@ window.RGS.Modulos['game'] = class {
     this._listeners.forEach(l => l.el.removeEventListener(l.tipo, l.fn));
     this._listeners = [];
     if (this._onSaldoActualizado) window.removeEventListener('rgs:saldoActualizado', this._onSaldoActualizado);
-    if (window.RGS.Lobby) window.RGS.Lobby.desmontar();
     if (this.contenedor) this.contenedor.innerHTML = '';
     this.contenedor = null;
   }
