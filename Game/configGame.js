@@ -1,7 +1,6 @@
 /* =========================================================
    configGame.js — Configuración + arranque del juego
-   Toma el mando cuando index.html le entrega el control.
-   Versión: 3.1
+   Versión: 3.2
    Ruta: Game/configGame.js
    ========================================================= */
 
