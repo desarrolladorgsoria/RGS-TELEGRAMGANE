@@ -10,6 +10,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/howler/2.2.4/howler.min.js"></script>
 
   <script src="./Game/imgdb.js"></script>
+  <script src="./Game/audio.js"></script>
 
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -47,7 +48,6 @@
     }
     #rgs-portada.visible { display: flex; }
 
-    /* Spinner de la portada */
     .rgs-portada-spinner {
       position: absolute; top: 50%; left: 50%;
       width: 44px; height: 44px; margin: -22px 0 0 -22px;
@@ -57,7 +57,6 @@
     }
     @keyframes rgs-spin { to { transform: rotate(360deg); } }
 
-    /* Botón continuar */
     #rgs-portada-comenzar {
       position: absolute; bottom: 48px; left: 50%; transform: translateX(-50%);
       padding: 16px 48px; border-radius: 34px;
@@ -95,6 +94,18 @@
       const spinner = document.getElementById('rgs-portada-spinner');
       const btnComenzar = document.getElementById('rgs-portada-comenzar');
 
+      function mostrarBoton() {
+        spinner.style.display = 'none';
+        btnComenzar.classList.add('visible');
+        btnComenzar.addEventListener('click', function () {
+          /* Activar música del lobby */
+          if (window.RGS.Audio) window.RGS.Audio.iniciarMusicaLobby();
+          /* Ir al lobby (por ahora ocultamos portada; el lobby real es paso 4) */
+          portada.classList.remove('visible');
+          /* TODO paso 4: montar lobby */
+        }, { once: true });
+      }
+
       /* 1. Cargar logo y lobby en IndexedDB */
       window.RGS.ImgDB.cargarTodo(ID_JUEGO).then(function (imgs) {
         /* 2. Pintar logo en el splash */
@@ -119,16 +130,14 @@
             portada.classList.add('visible');
 
             /* 5. Cuando el lobby está listo → ocultar spinner y mostrar botón */
-            spinner.style.display = 'none';
-            btnComenzar.classList.add('visible');
+            mostrarBoton();
           }, 800);
         }, 2500);
       }).catch(function (err) {
         console.error('Error cargando imágenes:', err);
         bienvenida.style.display = 'none';
         portada.classList.add('visible');
-        spinner.style.display = 'none';
-        btnComenzar.classList.add('visible');
+        mostrarBoton();
       });
     });
   })();
