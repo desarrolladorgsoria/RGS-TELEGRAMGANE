@@ -93,14 +93,11 @@ window.RGS.Modulos['game'] = class {
     const portada = document.createElement('div');
     portada.id = 'rgs-portada';
     portada.innerHTML = `
-      <div class="rgs-portada-fondo" id="rgs-portada-fondo"></div>
       <div class="rgs-portada-spinner" id="rgs-portada-spinner"></div>
-      <div class="rgs-portada-contenido">
-        <div class="serie">${cfg.serie || ''}</div>
-        <div class="titulo">${cfg.titulo || ''}</div>
-        <div class="subtitulo">${cfg.subtitulo || ''}</div>
-        <button id="rgs-portada-comenzar" style="display:none">Comenzar</button>
-      </div>
+      <div class="serie">${cfg.serie || ''}</div>
+      <div class="titulo">${cfg.titulo || ''}</div>
+      <div class="subtitulo">${cfg.subtitulo || ''}</div>
+      <button id="rgs-portada-comenzar" style="display:none">Comenzar</button>
     `;
     this.contenedor.appendChild(portada);
 
@@ -110,19 +107,18 @@ window.RGS.Modulos['game'] = class {
     const urlLobby = (cfg.lobby && cfg.lobby.archivo) ? cfg.lobby.archivo : null;
     const versionLobby = (cfg.lobby && cfg.lobby.version) ? cfg.lobby.version : null;
 
-    const fondo = portada.querySelector('#rgs-portada-fondo');
     const spinner = portada.querySelector('#rgs-portada-spinner');
     const btnComenzar = portada.querySelector('#rgs-portada-comenzar');
 
     const aplicarFondo = (base64) => {
       if (base64) {
-        fondo.style.backgroundImage = `url('${base64}')`;
+        portada.style.backgroundImage = `url('${base64}')`;
       } else if (cfg.lobby && cfg.lobby.imagen) {
-        fondo.style.backgroundImage = `url('${cfg.lobby.imagen}')`;
+        portada.style.backgroundImage = `url('${cfg.lobby.imagen}')`;
       }
       /* Cuando la imagen está lista, ocultar spinner y mostrar botón */
-      spinner.style.display = 'none';
-      btnComenzar.style.display = 'block';
+      if (spinner) spinner.style.display = 'none';
+      if (btnComenzar) btnComenzar.style.display = 'block';
     };
 
     if (urlLobby && window.RGS.ImgDB) {
