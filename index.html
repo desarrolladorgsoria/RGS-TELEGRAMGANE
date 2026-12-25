@@ -165,7 +165,7 @@
       document.head.appendChild(s);
     };
 
-    /* ===== LÓGICA DEL LOBBY (giro, zonas, acciones) ===== */
+    /* ===== LÓGICA DEL LOBBY ===== */
     const Lobby = {
       _panorama: null,
       _posicionActual: 0,
@@ -181,7 +181,6 @@
         const lobby = document.getElementById('rgs-lobby');
         if (!lobby) return;
 
-        /* Rellenar textos desde configGame */
         document.getElementById('rgs-lobby-serie').textContent = config.serie || '';
         document.getElementById('rgs-lobby-titulo-txt').textContent = config.titulo || '';
         document.getElementById('rgs-lobby-subtitulo').textContent = config.subtitulo || '';
@@ -189,14 +188,12 @@
         this._panorama = document.getElementById('rgs-lobby-panorama');
         if (!this._panorama) return;
 
-        /* Imagen del lobby */
         if (config.lobbyBase64) {
           this._panorama.style.backgroundImage = "url('" + config.lobbyBase64 + "')";
         } else if (config.lobby && config.lobby.imagen) {
           this._panorama.style.backgroundImage = "url('" + config.lobby.imagen + "')";
         }
 
-        /* Zonas desde configGame */
         (config.lobby.zonas || []).forEach(z => {
           const el = document.createElement('div');
           el.className = 'rgs-lobby-zona';
@@ -213,7 +210,6 @@
           this._panorama.appendChild(el);
         });
 
-        /* Botón mute */
         const btnMute = document.getElementById('rgs-lobby-mute');
         if (btnMute) {
           btnMute.addEventListener('click', (e) => {
@@ -225,7 +221,6 @@
           });
         }
 
-        /* Botón Comenzar */
         const btnComenzar = document.getElementById('rgs-lobby-comenzar');
         if (btnComenzar) {
           btnComenzar.addEventListener('click', (e) => {
