@@ -1,6 +1,6 @@
 /* =========================================================
    game.js — Orquestador (portada → juego)
-   Versión: 3.0
+   Versión: 3.1
    Ruta: Game/game.js
    ========================================================= */
 
@@ -74,6 +74,15 @@ window.RGS.Modulos['game'] = class {
 
     if (window.RGS.Estado) window.RGS.Estado.cargar();
     if (window.RGS.Audio) window.RGS.Audio.init();
+
+    if (window.RGS.Core && window.RGS.Core.Economia) {
+      const saldo = window.RGS.Core.Economia.obtenerSaldo();
+      const deuda = window.RGS.Core.Economia.deuda || 0;
+      if (saldo <= 0 && deuda === 0) {
+        window.RGS.Core.Economia.saldo = 1000;
+        window.RGS.Core.Economia.guardar();
+      }
+    }
 
     if (cfg.mostrarPortada) {
       this._mostrarPortada();
