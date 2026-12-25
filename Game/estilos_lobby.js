@@ -6,13 +6,25 @@ window.RGS.EstilosLobby = {
     const style = document.createElement('style');
     style.id = 'rgs-lobby-estilos';
     style.innerHTML = `
-      #rgs-lobby { position: fixed; inset: 0; background: #05080f; overflow: hidden;
-        perspective: 1400px; perspective-origin: 50% 50%; touch-action: none; z-index: 9000; }
+      /* Forzar orientación vertical en todo el juego */
+      html, body { width: 100vw; height: 100vh; overflow: hidden; }
+      @media (orientation: landscape) and (max-width: 1024px) {
+        html, body {
+          width: 100vh; height: 100vw;
+          transform: rotate(90deg);
+          transform-origin: top left;
+          position: absolute; top: 0; left: 100vw;
+        }
+      }
 
-      #rgs-lobby-panorama { position: absolute; top: 0; left: 0; height: 100%;
-        aspect-ratio: 16 / 9; background-size: 100% 100%; background-position: center;
+      #rgs-lobby { position: fixed; inset: 0; background: #05080f; overflow: hidden;
+        perspective: 1400px; perspective-origin: 50% 50%; touch-action: none; z-index: 9000;
+        display: flex; align-items: center; justify-content: center; }
+
+      #rgs-lobby-panorama { position: relative; height: 100%; width: 100%;
+        background-size: cover; background-position: center;
         background-repeat: no-repeat; will-change: transform; transform-style: preserve-3d;
-        transition: transform 0.4s ease-out; }
+        transition: transform 0.4s ease-out; flex-shrink: 0; }
 
       .rgs-lobby-zona { position: absolute; z-index: 10; cursor: pointer;
         border: none; background: transparent; box-shadow: none;
