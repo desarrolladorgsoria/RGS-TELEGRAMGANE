@@ -1,9 +1,3 @@
-/* =========================================================
-   configGame.js — Configuración + arranque del juego
-   Versión: 3.3
-   Ruta: Game/configGame.js
-   ========================================================= */
-
 window.configGame = {
   titulo: "Binarias RGS",
   serie: "El Club de los Emprendedores",
@@ -31,10 +25,8 @@ window.configGame = {
   maxVelas: 100,
   velasVisibles: 50,
   periodoVelaDefault: 10,
-
   periodosVela: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
   tiemposCierre: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
-
   montoMinimo: 10,
   multiplicadorGanancia: 1.8,
 
@@ -61,10 +53,7 @@ window.configGame = {
     { id: 'biocore', nombre: 'BioCore', precio: 170, volatilidad: 0.004 }
   ],
 
-  ranking: {
-    topMax: 100,
-    storageKey: 'rgs_ranking_semanal'
-  },
+  ranking: { topMax: 100, storageKey: 'rgs_ranking_semanal' },
 
   iniciar: function (recursos) {
     const self = this;
@@ -72,11 +61,11 @@ window.configGame = {
     const btnComenzar = recursos.btnComenzar;
     const portada = recursos.portada;
     const lobbyBase64 = recursos.lobbyBase64;
+    const Lobby = recursos.lobby;
+    const cargarScript = recursos.cargarScript;
 
-    /* Precargar audio mientras el spinner está visible */
     if (window.RGS.Audio) window.RGS.Audio.init();
 
-    /* Cargar en paralelo: game.js + accesorios (que carga su lista) */
     let pendientes = 2;
     const alTerminar = function () {
       pendientes--;
@@ -88,34 +77,25 @@ window.configGame = {
           if (window.RGS.Audio) window.RGS.Audio.iniciarMusicaLobby();
           portada.classList.remove('visible');
 
-          if (window.RGS.Lobby) {
-            const contenedor = document.getElementById('rgs-canvas') || document.body;
-            window.RGS.Lobby.montar(contenedor, {
-              serie: self.serie,
-              titulo: self.titulo,
-              subtitulo: self.subtitulo,
-              lobby: self.lobby,
-              idJuego: self.idJuego,
-              lobbyBase64: lobbyBase64
-            }, function (accion, id) {
-              if (accion === 'jugar') {
-                console.log('Lobby → Jugar (pendiente)');
-              } else if (accion === 'comojugar') {
-                console.log('Lobby → Cómo jugar (pendiente)');
-              } else if (accion === 'ranking') {
-                console.log('Lobby → Ranking (pendiente)');
-              }
-            });
-          }
+          Lobby.montar({
+            serie: self.serie,
+            titulo: self.titulo,
+            subtitulo: self.subtitulo,
+            lobby: self.lobby,
+            idJuego: self.idJuego,
+            lobbyBase64: lobbyBase64,
+            onAccion: function (accion, id) {
+              if (accion === 'jugar') console.log('Lobby → Jugar (pendiente)');
+              else if (accion === 'comojugar') console.log('Lobby → Cómo jugar (pendiente)');
+              else if (accion === 'ranking') console.log('Lobby → Ranking (pendiente)');
+            }
+          });
         }, { once: true });
       }
     };
 
-    /* game.js */
-    window.RGS.Core.cargarScript('./Game/game.js', alTerminar);
-
-    /* accesorios.js → y luego su lista de módulos */
-    window.RGS.Core.cargarScript('./Game/accesorios.js', function () {
+    cargarScript('./Game/game.js', alTerminar);
+    cargarScript('./Game/accesorios.js', function () {
       if (window.RGS.Accesorios && typeof window.RGS.Accesorios.cargar === 'function') {
         window.RGS.Accesorios.cargar(alTerminar);
       } else {
