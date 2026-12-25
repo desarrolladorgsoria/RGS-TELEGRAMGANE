@@ -178,10 +178,6 @@ window.RGS.Grafico = {
     ctx.font = 'bold 10px sans-serif';
     ctx.fillText(precioActual.toFixed(2), ancho - padRight + 8, yPrecio + 3);
 
-    /* ===== EJE DE TIEMPO ===== */
-    this._dibujarEjeTiempo(ctx, game, visibles, padLeft, padTop + altoUtil, anchoUtil, anchoVela, offsetVis);
-  },
-
   _dibujarEjeTiempo: function(ctx, game, visibles, padLeft, yLinea, anchoUtil, anchoVela, offsetVis) {
     const periodoMs = game.periodoVela * 1000;
     const totalVisibles = visibles.length;
