@@ -1,6 +1,6 @@
 /* =========================================================
-   game.js — Orquestador (portada → lobby → juego)
-   Versión: 3.0
+   game.js — Orquestador (lobby → juego)
+   Versión: 3.1
    Ruta: Game/game.js
    ========================================================= */
 
@@ -77,36 +77,11 @@ window.RGS.Modulos['game'] = class {
     if (window.RGS.Estado) window.RGS.Estado.cargar();
     if (window.RGS.Audio) window.RGS.Audio.init();
 
-    if (cfg.mostrarPortada) {
-      this._mostrarPortada();
-    } else if (cfg.arrancarConLobby && cfg.lobby && window.RGS.Lobby) {
+    if (cfg.arrancarConLobby && cfg.lobby && window.RGS.Lobby) {
       this._mostrarLobby();
     } else {
       this._arrancarJuego();
     }
-  }
-
-  /* ===== PORTADA ===== */
-  _mostrarPortada() {
-    const cfg = this.cfg;
-    window.RGS.EstilosLobby.inject();
-
-    const portada = document.createElement('div');
-    portada.id = 'rgs-portada';
-    portada.style.backgroundImage = `url('${cfg.lobby.imagen}')`;
-    portada.innerHTML = `
-      <div class="serie">${cfg.serie || ''}</div>
-      <div class="titulo">${cfg.titulo || ''}</div>
-      <div class="subtitulo">${cfg.subtitulo || ''}</div>
-      <button id="rgs-portada-comenzar">Comenzar</button>
-    `;
-    this.contenedor.appendChild(portada);
-
-    portada.querySelector('#rgs-portada-comenzar').addEventListener('click', () => {
-      if (window.RGS.Audio) window.RGS.Audio.playClick();
-      portada.remove();
-      this._mostrarLobby();
-    });
   }
 
   /* ===== LOBBY ===== */
