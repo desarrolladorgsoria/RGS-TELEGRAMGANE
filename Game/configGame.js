@@ -9,6 +9,18 @@ window.configGame = {
 
   idJuego: "binarias",
 
+  /* Texto del modal "Cómo jugar" (global, lo pinta el lobby) */
+  comoJugar: [
+    "Elige un activo y observa el gráfico.",
+    "Pulsa ARRIBA o ABAJO según creas que irá el precio.",
+    "La jugada se cierra tras el tiempo elegido.",
+    "Si aciertas, ganas tu apuesta × 1.8.",
+    "Al ganar puedes multiplicar con anuncios (Broken).",
+    "Al perder, la Tienda te da un bono de recuperación.",
+    "Si te arruinas, el Banco te da una inyección de capital.",
+    "Si aciertas 3 seguidas, ganas un bonus del +50%."
+  ],
+
   lobby: {
     imagen: 'https://cdn.jsdelivr.net/gh/desarrolladorgsoria/RGS-TELEGRAMGAME@main/assets/img/lobby.png',
     archivo: './assets/img/lobby.txt',
@@ -84,10 +96,10 @@ window.configGame = {
             lobby: self.lobby,
             idJuego: self.idJuego,
             lobbyBase64: lobbyBase64,
+            comoJugar: self.comoJugar,
+            ranking: self.ranking,
             onAccion: function (accion, id) {
               if (accion === 'jugar') console.log('Lobby → Jugar (pendiente)');
-              else if (accion === 'comojugar') console.log('Lobby → Cómo jugar (pendiente)');
-              else if (accion === 'ranking') console.log('Lobby → Ranking (pendiente)');
             }
           });
         }, { once: true });
