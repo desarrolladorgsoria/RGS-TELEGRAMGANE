@@ -127,13 +127,14 @@
             }
             portada.classList.add('visible');
 
-            /* 5. Entregar el mando a configGame.js */
+            /* 5. Entregar el mando a configGame.js, pasándole la imagen del lobby */
             window.RGS.Core.cargarScript('./Game/configGame.js', function () {
               if (window.configGame && typeof window.configGame.iniciar === 'function') {
                 window.configGame.iniciar({
                   portada: portada,
                   spinner: spinner,
-                  btnComenzar: btnComenzar
+                  btnComenzar: btnComenzar,
+                  lobbyBase64: imgs.lobby
                 });
               } else {
                 console.error('❌ configGame.js no define iniciar()');
