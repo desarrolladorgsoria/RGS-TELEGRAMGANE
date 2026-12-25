@@ -4,6 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Test Lobby</title>
+
+  <script src="./Game/imgdb.js"></script>
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100vw; height: 100vh; overflow: hidden; background: #0a0d14; color: #fff; font-family: sans-serif; }
@@ -87,6 +90,22 @@
     const btn = document.getElementById('rgs-portada-comenzar');
     const portada = document.getElementById('rgs-portada');
     const lobby = document.getElementById('rgs-lobby');
+    const panorama = document.getElementById('rgs-lobby-panorama');
+
+    /* Cargar lobby desde imgdb y pintarlo en el panorama */
+    if (window.RGS && window.RGS.ImgDB) {
+      window.RGS.ImgDB.cargarTodo('binarias').then(function (imgs) {
+        if (imgs.lobby) {
+          panorama.style.backgroundImage = "url('" + imgs.lobby + "')";
+        } else {
+          panorama.style.backgroundImage = "url('./assets/img/lobby.png')";
+        }
+      }).catch(function () {
+        panorama.style.backgroundImage = "url('./assets/img/lobby.png')";
+      });
+    } else {
+      panorama.style.backgroundImage = "url('./assets/img/lobby.png')";
+    }
 
     portada.classList.add('visible');
     btn.classList.add('visible');
