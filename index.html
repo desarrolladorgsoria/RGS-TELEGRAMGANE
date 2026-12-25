@@ -7,9 +7,9 @@
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://api.adsun.io/sdk.js"></script>
-  <script src="./assets/librerias/howler.min.js"></script>
 
   <script src="./Game/imgdb.js"></script>
+  <script src="./assets/librerias/howler.min.js"></script>
   <script src="./Game/audio.js"></script>
 
   <style>
@@ -85,26 +85,24 @@
   (function () {
     'use strict';
     window.RGS = window.RGS || {};
+    window.RGS.Core = window.RGS.Core || {};
 
     const ID_JUEGO = 'binarias';
+
+    /* Cargador de scripts del core */
+    window.RGS.Core.cargarScript = function (ruta, callback) {
+      const s = document.createElement('script');
+      s.src = ruta;
+      s.onload = function () { if (callback) callback(); };
+      s.onerror = function () { console.error('❌ No se pudo cargar:', ruta); };
+      document.head.appendChild(s);
+    };
 
     window.addEventListener('load', function () {
       const bienvenida = document.getElementById('rgs-bienvenida');
       const portada = document.getElementById('rgs-portada');
       const spinner = document.getElementById('rgs-portada-spinner');
       const btnComenzar = document.getElementById('rgs-portada-comenzar');
-
-      function mostrarBoton() {
-        spinner.style.display = 'none';
-        btnComenzar.classList.add('visible');
-        btnComenzar.addEventListener('click', function () {
-          /* Activar música del lobby */
-          if (window.RGS.Audio) window.RGS.Audio.iniciarMusicaLobby();
-          /* Ir al lobby (por ahora ocultamos portada; el lobby real es paso 4) */
-          portada.classList.remove('visible');
-          /* TODO paso 4: montar lobby */
-        }, { once: true });
-      }
 
       /* 1. Cargar logo y lobby en IndexedDB */
       window.RGS.ImgDB.cargarTodo(ID_JUEGO).then(function (imgs) {
@@ -129,15 +127,26 @@
             }
             portada.classList.add('visible');
 
-            /* 5. Cuando el lobby está listo → ocultar spinner y mostrar botón */
-            mostrarBoton();
+            /* 5. Entregar el mando a configGame.js */
+            window.RGS.Core.cargarScript('./Game/configGame.js', function () {
+              if (window.configGame && typeof window.configGame.iniciar === 'function') {
+                window.configGame.iniciar({
+                  portada: portada,
+                  spinner: spinner,
+                  btnComenzar: btnComenzar
+                });
+              } else {
+                console.error('❌ configGame.js no define iniciar()');
+              }
+            });
           }, 800);
         }, 2500);
       }).catch(function (err) {
         console.error('Error cargando imágenes:', err);
         bienvenida.style.display = 'none';
         portada.classList.add('visible');
-        mostrarBoton();
+        spinner.style.display = 'none';
+        btnComenzar.classList.add('visible');
       });
     });
   })();
