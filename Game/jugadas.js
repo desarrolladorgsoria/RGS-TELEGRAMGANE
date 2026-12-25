@@ -445,14 +445,18 @@ window.RGS.Jugadas = {
         <div class="rgs-modal-texto">
           Te quedaste sin saldo y ya tienes deuda pendiente.<br><br>
           <strong>Deuda actual:</strong> ${window.RGS.Core.Economia.deuda} 🪙<br><br>
-          Has llegado al final del camino. Inténtalo de nuevo más tarde.
+          Pulsa reiniciar para empezar de nuevo con 1000 🪙.
         </div>
-        <button class="rgs-modal-btn ver" id="btn-gameover-cerrar">Cerrar</button>
+        <button class="rgs-modal-btn ver" id="btn-gameover-reiniciar">Reiniciar</button>
       </div>
     `;
     document.body.appendChild(modal);
-    modal.querySelector('#btn-gameover-cerrar').addEventListener('click', () => {
-      if (window.RGS.Audio) window.RGS.Audio.playCerrar();
+    modal.querySelector('#btn-gameover-reiniciar').addEventListener('click', () => {
+      if (window.RGS.Audio) window.RGS.Audio.playClick();
+      window.RGS.Core.Economia.saldo = 1000;
+      window.RGS.Core.Economia.deuda = 0;
+      window.RGS.Core.Economia.guardar();
+      game._actualizarSaldoUI();
       modal.remove();
     });
   },
