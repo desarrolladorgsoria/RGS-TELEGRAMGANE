@@ -1,1 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Test Lobby — RGS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100vw; height: 100vh; overflow: hidden; background: #0a0d14; color: #fff; font-family: sans-serif; }
+  </style>
+</head>
+<body>
 
+<div id="rgs-canvas" style="position:relative;width:100vw;height:100vh;"></div>
+
+<script src="./Game/imgdb.js"></script>
+<script src="./assets/librerias/howler.min.js"></script>
+<script src="./Game/audio.js"></script>
+
+<script>
+  (function () {
+    'use strict';
+    window.RGS = window.RGS || {};
+
+    /* Cargador simple */
+    window.RGS.Core = {
+      cargarScript: function (ruta, cb) {
+        const s = document.createElement('script');
+        s.src = ruta;
+        s.onload = function () { console.log('✅ Cargado:', ruta); if (cb) cb(); };
+        s.onerror = function () { console.error('❌ Falló:', ruta); };
+        document.head.appendChild(s);
+      }
+    };
+
+    window.addEventListener('load', function () {
+      console.log('--- TEST LOBBY ---');
+
+      /* Cargar estilos + lobby */
+      window.RGS.Core.cargarScript('./Game/estilos_lobby.js', function () {
+        window.RGS.Core.cargarScript('./Game/lobby.js', function () {
+          console.log('RGS.EstilosLobby:', !!window.RGS.EstilosLobby);
+          console.log('RGS.Lobby:', !!window.RGS.Lobby);
+          console.log('RGS.Audio:', !!window.RGS.Audio);
+
+          /* Config de prueba */
+          const config = {
+            serie: 'El Club de los Emprendedores',
+            titulo: 'Binarias RGS',
+            subtitulo: 'Piensa como un emprendedor. Opera como un trader.',
+            idJuego: 'binarias',
+            lobby: {
+              imagen: './assets/img/lobby.png',
+              giro: { maxAngulo: 18, sensibilidad: 1.2, centradoInicial: true, rebote: true },
+              zonas: [
+                { id: 'como', accion: 'comojugar', top: 35.315, left: 0.470266, width: 23.0597, height: 45.6558 },
+                { id: 'jugar', accion: 'jugar', top: 28.2067, left: 35.6853, width: 28.4512, height: 57.3958 },
+                { id: 'ranking', accion: 'ranking', top: 34.3457, left: 76.8944, width: 22.0901, height: 45.2795 }
+              ]
+            }
+          };
+
+          /* Obtener lobby desde imgdb */
+          window.RGS.ImgDB.cargarTodo('binarias').then(function (imgs) {
+            console.log('imgdb cargó:', { logo: !!imgs.logo, lobby: !!imgs.lobby });
+            config.lobbyBase64 = imgs.lobby;
+
+            /* Montar lobby */
+            window.RGS.Lobby.montar(
+              document.getElementById('rgs-canvas'),
+              config,
+              function (accion, id) { console.log('Acción lobby:', accion, id); }
+            );
+            console.log('✅ Lobby montado');
+          }).catch(function (err) {
+            console.error('❌ imgdb falló:', err);
+          });
+        });
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>
