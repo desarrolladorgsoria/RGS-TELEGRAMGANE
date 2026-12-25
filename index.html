@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>El Club de los Emprendedores — RGSoria's Solutions</title>
 
   <!-- SDKs -->
@@ -22,6 +22,14 @@
       user-select: none; -webkit-user-select: none;
     }
     #rgs-canvas { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    @media (orientation: landscape) and (max-width: 1024px) {
+  html, body {
+    width: 100vh; height: 100vw;
+    transform: rotate(90deg);
+    transform-origin: top left;
+    position: absolute; top: 0; left: 100vw;
+  }
+    }
 
     /* =========================================
        2.0 TOASTS
