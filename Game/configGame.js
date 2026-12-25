@@ -6,7 +6,6 @@ window.configGame = {
 
   urlJuego: "https://t.me/TU_BOT_AQUI",
   nombreJuego: "Binarias RGS",
-
   idJuego: "binarias",
 
   comoJugar: [
@@ -99,14 +98,23 @@ window.configGame = {
             ranking: self.ranking,
             onAccion: function (accion, id) {
               if (accion === 'jugar') {
-                /* Ocultar lobby y arrancar el juego */
+                if (window.RGS.Audio) window.RGS.Audio.detenerMusicaLobby();
+
                 const lobbyEl = document.getElementById('rgs-lobby');
                 if (lobbyEl) lobbyEl.classList.remove('visible');
-                const contenedor = document.getElementById('rgs-canvas') || document.body;
-                if (window.RGS.Modulos['game']) {
+
+                const contenedor = document.getElementById('rgs-canvas');
+
+                try {
+                  if (!window.RGS.Modulos || !window.RGS.Modulos['game']) {
+                    window.RGS.Notificar('❌ game.js no cargado');
+                    return;
+                  }
                   const instancia = new window.RGS.Modulos['game'](window.appConfig);
                   instancia._lobbyConfig = lobbyCfg;
                   instancia.arrancar(contenedor);
+                } catch (err) {
+                  window.RGS.Notificar('❌ Error: ' + (err && err.message ? err.message : err));
                 }
               }
             }
