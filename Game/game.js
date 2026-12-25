@@ -1,354 +1,132 @@
-/* =========================================================
-   game.js — Orquestador del JUEGO (gráfico, jugadas, modales)
-   Versión: 4.0
-   Ruta: Game/game.js
-   ========================================================= */
+window.configGame = {
+  titulo: "Binarias RGS",
+  serie: "El Club de los Emprendedores",
+  subtitulo: "Piensa como un emprendedor. Opera como un trader.",
+  mensaje: "Opera con activos del mercado.",
 
-window.RGS = window.RGS || {};
-window.RGS.Modulos = window.RGS.Modulos || {};
+  urlJuego: "https://t.me/TU_BOT_AQUI",
+  nombreJuego: "Binarias RGS",
+  idJuego: "binarias",
 
-window.RGS.Modulos['game'] = class {
-  constructor(configGlobal) {
-    this.configGlobal = configGlobal;
-    this.contenedor = null;
-    this.activos = [];
-    this.activoActual = null;
-    this.jugadaActiva = null;
-    this.intervaloTick = null;
-    this.intervaloTendencia = null;
-    this._listeners = [];
-    this.cfg = {};
-    this.tickMs = 200;
-    this.maxVelas = 100;
-    this.velasVisibles = 50;
-    this.periodoVela = 10;
-    this.montoMinimo = 10;
-    this.multiplicadorGanancia = 1.8;
-    this._modulosListos = false;
-    this._juegoIniciado = false;
-  }
+  comoJugar: [
+    "Elige un activo y observa el gráfico.",
+    "Pulsa ARRIBA o ABAJO según creas que irá el precio.",
+    "La jugada se cierra tras el tiempo elegido.",
+    "Si aciertas, ganas tu apuesta × 1.8.",
+    "Al ganar puedes multiplicar con anuncios (Broken).",
+    "Al perder, la Tienda te da un bono de recuperación.",
+    "Si te arruinas, el Banco te da una inyección de capital.",
+    "Si aciertas 3 seguidas, ganas un bonus del +50%."
+  ],
 
-  _cargarModulos(cb) {
-    if (this._modulosListos) return cb();
-    const lista = [
-      './assets/librerias/lucide.min.js',
-      './assets/librerias/gsap.min.js',
-      './assets/librerias/sweetalert2.all.min.js',
-      './Game/estado.js',
-      './Game/animaciones.js',
-      './Game/estilos.js',
-      './Game/html.js',
-      './Game/banco_velas.js',
-      './Game/banco_patrones.js',
-      './Game/analizador.js',
-      './Game/mercado.js',
-      './Game/grafico.js',
-      './Game/jugadas.js',
-      './Game/ranking.js',
-      './Game/marquesina.js'
-    ];
-    const cargar = (i) => {
-      if (i >= lista.length) { this._modulosListos = true; return cb(); }
-      window.RGS.Core.cargarScript(lista[i], () => cargar(i + 1));
-    };
-    cargar(0);
-  }
+  lobby: {
+    imagen: 'https://cdn.jsdelivr.net/gh/desarrolladorgsoria/RGS-TELEGRAMGAME@main/assets/img/lobby.png',
+    archivo: './assets/img/lobby.txt',
+    giro: { maxAngulo: 18, sensibilidad: 1.2, centradoInicial: true, rebote: true },
+    zonas: [
+      { id: 'como', accion: 'comojugar', top: 35.315, left: 0.470266, width: 23.0597, height: 45.6558 },
+      { id: 'jugar', accion: 'jugar', top: 28.2067, left: 35.6853, width: 28.4512, height: 57.3958 },
+      { id: 'ranking', accion: 'ranking', top: 34.3457, left: 76.8944, width: 22.0901, height: 45.2795 }
+    ]
+  },
 
-  /* Entrada pública: arranca el juego en un contenedor */
-  arrancar(contenedor) {
-    this.contenedor = contenedor;
-    this._cargarModulos(() => this._iniciarJuegoReal());
-  }
+  tickMs: 200,
+  retrasoMs: 60000,
+  maxVelas: 100,
+  velasVisibles: 50,
+  periodoVelaDefault: 10,
+  periodosVela: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+  tiemposCierre: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+  montoMinimo: 10,
+  multiplicadorGanancia: 1.8,
 
-  _iniciarJuegoReal() {
-    const cfg = window.configGame || {};
-    this.cfg = cfg;
-    this.tickMs = cfg.tickMs || 200;
-    this.maxVelas = cfg.maxVelas || 100;
-    this.velasVisibles = cfg.velasVisibles || 50;
-    this.periodoVela = cfg.periodoVelaDefault || 10;
-    this.montoMinimo = cfg.montoMinimo || 10;
-    this.multiplicadorGanancia = cfg.multiplicadorGanancia || 1.8;
+  activos: [
+    { id: 'novatek', nombre: 'NovaTek', precio: 150, volatilidad: 0.0045 },
+    { id: 'aureon', nombre: 'Aureon', precio: 1800, volatilidad: 0.002 },
+    { id: 'lumenor', nombre: 'Lumenor', precio: 85, volatilidad: 0.004 },
+    { id: 'veridian', nombre: 'Veridian', precio: 220, volatilidad: 0.0035 },
+    { id: 'helix', nombre: 'Helix Corp', precio: 310, volatilidad: 0.004 },
+    { id: 'orion', nombre: 'Orion Dynamics', precio: 190, volatilidad: 0.003 },
+    { id: 'zenith', nombre: 'Zenith Bank', precio: 65, volatilidad: 0.0025 },
+    { id: 'vortex', nombre: 'Vortex Motors', precio: 280, volatilidad: 0.0055 },
+    { id: 'polaris', nombre: 'Polaris Energy', precio: 45, volatilidad: 0.004 },
+    { id: 'cobalt', nombre: 'Cobalt Mining', precio: 120, volatilidad: 0.005 },
+    { id: 'terra', nombre: 'TerraFoods', precio: 55, volatilidad: 0.0025 },
+    { id: 'skyline', nombre: 'Skyline Air', precio: 95, volatilidad: 0.006 },
+    { id: 'quantum', nombre: 'Quantum Labs', precio: 400, volatilidad: 0.005 },
+    { id: 'solaris', nombre: 'Solaris Tech', precio: 130, volatilidad: 0.004 },
+    { id: 'nexa', nombre: 'Nexa Pharma', precio: 210, volatilidad: 0.0035 },
+    { id: 'atlas', nombre: 'Atlas Steel', precio: 75, volatilidad: 0.003 },
+    { id: 'pulse', nombre: 'Pulse Media', precio: 60, volatilidad: 0.0045 },
+    { id: 'cima', nombre: 'Cima Retail', precio: 110, volatilidad: 0.003 },
+    { id: 'aero', nombre: 'AeroSpace X', precio: 350, volatilidad: 0.006 },
+    { id: 'biocore', nombre: 'BioCore', precio: 170, volatilidad: 0.004 }
+  ],
 
-    if (window.RGS.Estado) window.RGS.Estado.cargar();
+  ranking: { topMax: 100, storageKey: 'rgs_ranking_semanal' },
+
+  iniciar: function (recursos) {
+    const self = this;
+    const spinner = recursos.spinner;
+    const btnComenzar = recursos.btnComenzar;
+    const portada = recursos.portada;
+    const lobbyBase64 = recursos.lobbyBase64;
+    const Lobby = recursos.lobby;
+    const cargarScript = recursos.cargarScript;
+
     if (window.RGS.Audio) window.RGS.Audio.init();
 
-    this._arrancarJuego();
-  }
+    let pendientes = 2;
+    const alTerminar = function () {
+      pendientes--;
+      if (pendientes === 0) {
+        spinner.style.display = 'none';
+        btnComenzar.classList.add('visible');
 
-  _arrancarJuego() {
-    if (this._juegoIniciado) return;
-    this._juegoIniciado = true;
+        btnComenzar.addEventListener('click', function () {
+          if (window.RGS.Audio) window.RGS.Audio.iniciarMusicaLobby();
+          portada.classList.remove('visible');
 
-    this.activos = (this.cfg.activos || []).map(a => ({
-      id: a.id, nombre: a.nombre, precio: a.precio, volatilidad: a.volatilidad,
-      velas: [], velaActual: null, lineaA: []
-    }));
-    this.activoActual = this.activos[0];
+          const lobbyCfg = {
+            serie: self.serie,
+            titulo: self.titulo,
+            subtitulo: self.subtitulo,
+            lobby: self.lobby,
+            idJuego: self.idJuego,
+            lobbyBase64: lobbyBase64,
+            comoJugar: self.comoJugar,
+            ranking: self.ranking,
+            onAccion: function (accion, id) {
+              if (accion === 'jugar') {
+                /* Detener música del lobby */
+                if (window.RGS.Audio) window.RGS.Audio.detenerMusicaLobby();
 
-    window.RGS.Estilos.inject();
-    window.RGS.Html.render(this.contenedor);
-    this._iniciarJuego();
-  }
+                /* Ocultar lobby */
+                const lobbyEl = document.getElementById('rgs-lobby');
+                if (lobbyEl) lobbyEl.classList.remove('visible');
 
-  _iniciarJuego() {
-    const c = this.contenedor;
-    this._poblarTiempos();
-    this._poblarPeriodos();
-    this._poblarSelectorActivos();
-
-    this.activos.forEach(a => window.RGS.Mercado.generarVelasIniciales(this, a));
-
-    window.RGS.Grafico.redimensionar(this);
-    this._actualizarSaldoUI();
-    window.RGS.Grafico.dibujar(this);
-    window.RGS.Jugadas.renderHistorial(this);
-    window.RGS.Jugadas.actualizarNivel(this);
-    window.RGS.Jugadas.actualizarRachaUI(this);
-    window.RGS.Jugadas.actualizarTendenciaUI(this);
-
-    if (window.RGS.Jugadas && window.RGS.Jugadas.recuperarJugadaHuerfana) {
-      window.RGS.Jugadas.recuperarJugadaHuerfana(this);
-    }
-
-    this._registrarEvento(c.querySelector('#btn-arriba'), 'click', () => {
-      if (window.RGS.Animaciones) window.RGS.Animaciones.pressBoton(c.querySelector('#btn-arriba'));
-      window.RGS.Jugadas.iniciar(this, 'arriba');
-    });
-    this._registrarEvento(c.querySelector('#btn-abajo'), 'click', () => {
-      if (window.RGS.Animaciones) window.RGS.Animaciones.pressBoton(c.querySelector('#btn-abajo'));
-      window.RGS.Jugadas.iniciar(this, 'abajo');
-    });
-    this._registrarEvento(c.querySelector('#btn-ranking'), 'click', () => {
-      if (window.RGS.Audio) window.RGS.Audio.playClick();
-      window.RGS.Ranking.abrirModal(this);
-    });
-    this._registrarEvento(c.querySelector('#btn-cerrar-ranking'), 'click', () => {
-      if (window.RGS.Audio) window.RGS.Audio.playCerrar();
-      window.RGS.Ranking.cerrarModal(this);
-    });
-    this._registrarEvento(c.querySelector('#btn-stats'), 'click', () => window.RGS.Jugadas.abrirEstadisticas(this));
-    this._registrarEvento(c.querySelector('#btn-compartir'), 'click', () => window.RGS.Jugadas.abrirCompartir(this));
-
-    this._registrarEvento(c.querySelector('#btn-selector-activo'), 'click', () => this._abrirMenuActivo());
-    this._registrarEvento(c.querySelector('#btn-selector-periodo'), 'click', () => this._abrirMenuPeriodo());
-    this._registrarEvento(c.querySelector('#btn-tiempo'), 'click', () => this._abrirMenuCierre());
-    this._registrarEvento(c.querySelector('#btn-monto'), 'click', () => this._abrirMenuMonto());
-    this._registrarEvento(c.querySelector('#btn-volver-lobby'), 'click', () => this._volverAlLobby());
-
-    window.addEventListener('rgs:saldoActualizado', this._onSaldoActualizado = () => {
-      this._actualizarSaldoUI();
-    });
-
-    this.intervaloTick = setInterval(() => window.RGS.Mercado.tick(this), this.tickMs);
-
-    this.intervaloTendencia = setInterval(() => {
-      this.activos.forEach(a => {
-        if (Math.random() < 0.35) window.RGS.Mercado.cambiarTendenciaAleatoria(a);
-      });
-    }, 20000);
-
-    this._registrarEvento(window, 'resize', () => { window.RGS.Grafico.redimensionar(this); window.RGS.Grafico.dibujar(this); });
-
-    if (window.RGS.Marquesina) window.RGS.Marquesina.actualizarTop10(this);
-    setInterval(() => { if (window.RGS.Marquesina) window.RGS.Marquesina.actualizarTop10(this); }, 60000);
-  }
-
-  _volverAlLobby() {
-    if (window.RGS.Audio) window.RGS.Audio.playClick();
-    if (this.intervaloTick) { clearInterval(this.intervaloTick); this.intervaloTick = null; }
-    if (this.intervaloTendencia) { clearInterval(this.intervaloTendencia); this.intervaloTendencia = null; }
-    if (this.jugadaActiva && this.jugadaActiva.intervalo) {
-      clearInterval(this.jugadaActiva.intervalo);
-      this.jugadaActiva = null;
-      if (window.RGS.Jugadas) window.RGS.Jugadas._persistirJugada(null);
-    }
-
-    this._listeners.forEach(l => l.el.removeEventListener(l.tipo, l.fn));
-    this._listeners = [];
-    if (this._onSaldoActualizado) {
-      window.removeEventListener('rgs:saldoActualizado', this._onSaldoActualizado);
-      this._onSaldoActualizado = null;
-    }
-
-    if (this.contenedor) this.contenedor.innerHTML = '';
-    this.activos = [];
-    this.activoActual = null;
-    this.jugadaActiva = null;
-    this._juegoIniciado = false;
-
-    /* Volver al lobby */
-    if (window.RGS.Lobby) window.RGS.Lobby.montar(this._lobbyConfig);
-  }
-
-  _registrarEvento(el, tipo, fn) {
-    if (!el) return;
-    el.addEventListener(tipo, fn);
-    this._listeners.push({ el, tipo, fn });
-  }
-
-  _poblarTiempos() {
-    const sel = this.contenedor.querySelector('#tiempo');
-    const opciones = (this.cfg.tiemposCierre || [5,10,15,20,25,30,35,40,45,50,55,60]);
-    sel.innerHTML = opciones.map(v => `<option value="${v}" ${v === 30 ? 'selected' : ''}>${v}s</option>`).join('');
-    const val = this.contenedor.querySelector('#val-tiempo');
-    if (val) val.textContent = '30s';
-    sel.onchange = () => {
-      window.RGS.Jugadas.actualizarTendenciaUI(this);
-      window.RGS.Grafico.dibujar(this);
+                /* Arrancar el juego */
+                const contenedor = document.getElementById('rgs-canvas');
+                if (window.RGS.Modulos['game']) {
+                  const instancia = new window.RGS.Modulos['game'](window.appConfig);
+                  instancia._lobbyConfig = lobbyCfg;
+                  instancia.arrancar(contenedor);
+                }
+              }
+            }
+          };
+          Lobby.montar(lobbyCfg);
+        }, { once: true });
+      }
     };
-  }
 
-  _poblarPeriodos() {
-    const sel = this.contenedor.querySelector('#selector-periodo');
-    const opciones = (this.cfg.periodosVela || [5,10,15,20,25,30,35,40,45,50,55,60]);
-    sel.innerHTML = opciones.map(v => `<option value="${v}" ${v === this.periodoVela ? 'selected' : ''}>${v}s</option>`).join('');
-    const val = this.contenedor.querySelector('#val-periodo');
-    if (val) val.textContent = this.periodoVela + 's';
-    sel.onchange = () => {
-      if (this.jugadaActiva) { sel.value = this.periodoVela; return; }
-      this.periodoVela = parseInt(sel.value, 10);
-      window.RGS.Mercado.generarVelasIniciales(this, this.activoActual);
-      window.RGS.Grafico.dibujar(this);
-      window.RGS.Jugadas.renderHistorial(this);
-    };
-  }
-
-  _poblarSelectorActivos() {
-    const sel = this.contenedor.querySelector('#selector-activo');
-    sel.innerHTML = this.activos.map(a => `<option value="${a.id}">${a.nombre}</option>`).join('');
-    const val = this.contenedor.querySelector('#val-activo');
-    if (val && this.activoActual) val.textContent = this.activoActual.nombre;
-    sel.onchange = () => {
-      if (this.jugadaActiva) {
-        sel.value = this.activoActual.id;
-        window.RGS.Notificar('No puedes cambiar de activo con una jugada abierta');
-        return;
-      }
-      this.activoActual = this.activos.find(a => a.id === sel.value);
-      if (val) val.textContent = this.activoActual.nombre;
-      window.RGS.Grafico.dibujar(this);
-      window.RGS.Jugadas.actualizarTendenciaUI(this);
-    };
-  }
-
-  _abrirMenuActivo() {
-    if (window.RGS.Audio) window.RGS.Audio.playClick();
-    if (this.jugadaActiva) { window.RGS.Notificar('Jugada abierta'); return; }
-    const opciones = this.activos.map(a => ({ id: a.id, nombre: a.nombre }));
-    const sel = this.contenedor.querySelector('#selector-activo');
-    this._abrirMenu({
-      titulo: 'Seleccionar Activo', opciones, valorActual: sel.value,
-      onSelect: (id) => {
-        sel.value = id; sel.dispatchEvent(new Event('change'));
-        const val = this.contenedor.querySelector('#val-activo');
-        if (val) val.textContent = this.activoActual.nombre;
+    cargarScript('./Game/game.js', alTerminar);
+    cargarScript('./Game/accesorios.js', function () {
+      if (window.RGS.Accesorios && typeof window.RGS.Accesorios.cargar === 'function') {
+        window.RGS.Accesorios.cargar(alTerminar);
+      } else {
+        alTerminar();
       }
     });
-  }
-
-  _abrirMenuPeriodo() {
-    if (window.RGS.Audio) window.RGS.Audio.playClick();
-    if (this.jugadaActiva) { window.RGS.Notificar('Jugada abierta'); return; }
-    const opciones = (this.cfg.periodosVela || [5,10,15,20,25,30,35,40,45,50,55,60]).map(v => ({ id: String(v), nombre: v + 's' }));
-    const sel = this.contenedor.querySelector('#selector-periodo');
-    this._abrirMenu({
-      titulo: 'Seleccionar Vela', opciones, valorActual: sel.value,
-      onSelect: (id) => {
-        sel.value = id; sel.dispatchEvent(new Event('change'));
-        const val = this.contenedor.querySelector('#val-periodo');
-        if (val) val.textContent = id + 's';
-      }
-    });
-  }
-
-  _abrirMenuCierre() {
-    if (window.RGS.Audio) window.RGS.Audio.playClick();
-    const opciones = (this.cfg.tiemposCierre || [5,10,15,20,25,30,35,40,45,50,55,60]).map(v => ({ id: String(v), nombre: v + 's' }));
-    const sel = this.contenedor.querySelector('#tiempo');
-    this._abrirMenu({
-      titulo: 'Seleccionar Cierre', opciones, valorActual: sel.value,
-      onSelect: (id) => {
-        sel.value = id; sel.dispatchEvent(new Event('change'));
-        const val = this.contenedor.querySelector('#val-tiempo');
-        if (val) val.textContent = id + 's';
-      }
-    });
-  }
-
-  _abrirMenuMonto() {
-    if (window.RGS.Audio) window.RGS.Audio.playClick();
-    const input = this.contenedor.querySelector('#monto');
-    const val = this.contenedor.querySelector('#val-monto');
-    let buffer = String(parseInt(input.value, 10) || 100);
-
-    Swal.fire({
-      title: 'Monto de la operación',
-      html: `
-        <div class="rgs-teclado-wrap">
-          <div class="rgs-teclado-display" id="swal-monto-display">${buffer}</div>
-          <div class="rgs-teclado-grid">
-            ${[1,2,3,4,5,6,7,8,9].map(n => `<button class="rgs-tecla" data-tecla="${n}">${n}</button>`).join('')}
-            <button class="rgs-tecla rgs-tecla-borrar" data-tecla="borrar">⌫</button>
-            <button class="rgs-tecla" data-tecla="0">0</button>
-            <button class="rgs-tecla rgs-tecla-ok" data-tecla="ok">✓</button>
-          </div>
-          <div class="rgs-monto-hint">Mínimo ${this.montoMinimo} 🪙</div>
-        </div>
-      `,
-      showConfirmButton: false, showCancelButton: true, cancelButtonText: 'Cancelar',
-      customClass: { popup: 'rgs-swal' },
-      didOpen: () => {
-        const display = document.getElementById('swal-monto-display');
-        const wrap = document.querySelector('.rgs-teclado-wrap');
-        wrap.addEventListener('click', (e) => {
-          const btn = e.target.closest('.rgs-tecla');
-          if (!btn) return;
-          const tecla = btn.getAttribute('data-tecla');
-          if (tecla === 'borrar') { buffer = buffer.slice(0, -1) || '0'; display.textContent = buffer; return; }
-          if (tecla === 'ok') {
-            const v = parseInt(buffer, 10);
-            if (isNaN(v) || v < this.montoMinimo) { Swal.showValidationMessage(`Monto inválido (mínimo ${this.montoMinimo})`); return; }
-            input.value = v; if (val) val.textContent = v; Swal.close(); return;
-          }
-          if (buffer === '0') buffer = tecla; else buffer += tecla;
-          display.textContent = buffer;
-        });
-      }
-    });
-  }
-
-  _abrirMenu({ titulo, opciones, valorActual, onSelect }) {
-    if (!window.Swal) return;
-    const opcionesHTML = opciones.map(op => {
-      const activa = op.id === valorActual;
-      return `<div class="rgs-opcion ${activa ? 'activa' : ''}" data-valor="${op.id}"><span>${op.nombre}</span>${activa ? '<span class="check">✓</span>' : ''}</div>`;
-    }).join('');
-    Swal.fire({
-      title: titulo, html: `<div class="rgs-opciones">${opcionesHTML}</div>`,
-      showConfirmButton: false, showCloseButton: true,
-      customClass: { popup: 'rgs-swal' },
-      didOpen: () => {
-        document.querySelectorAll('.rgs-opcion').forEach(el => {
-          el.addEventListener('click', () => { onSelect(el.getAttribute('data-valor')); Swal.close(); });
-        });
-      }
-    });
-  }
-
-  _actualizarSaldoUI() {
-    const saldoEl = this.contenedor.querySelector('#saldo');
-    if (saldoEl) saldoEl.textContent = window.RGS.Core.Economia.obtenerSaldo();
-  }
-
-  destroy() {
-    if (this.intervaloTick) clearInterval(this.intervaloTick);
-    if (this.intervaloTendencia) clearInterval(this.intervaloTendencia);
-    if (this.jugadaActiva && this.jugadaActiva.intervalo) clearInterval(this.jugadaActiva.intervalo);
-    this._listeners.forEach(l => l.el.removeEventListener(l.tipo, l.fn));
-    this._listeners = [];
-    if (this._onSaldoActualizado) window.removeEventListener('rgs:saldoActualizado', this._onSaldoActualizado);
-    if (this.contenedor) this.contenedor.innerHTML = '';
-    this.contenedor = null;
   }
 };
