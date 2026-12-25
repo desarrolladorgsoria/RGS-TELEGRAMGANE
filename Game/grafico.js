@@ -1,5 +1,5 @@
 /* =========================================================
-   grafico.js — Gráfico con eje de precio (sin eje de tiempo)
+   grafico.js — Gráfico con ejes de precio y tiempo desplazable
    Ruta: Game/grafico.js
    ========================================================= */
 
@@ -28,7 +28,6 @@ window.RGS.Grafico = {
     ctx.clearRect(0, 0, ancho, alto);
 
     const activo = game.activoActual;
-    if (!activo) return;
     const todas = activo.velaActual ? [...activo.velas, activo.velaActual] : activo.velas;
     if (!todas.length) return;
 
@@ -68,7 +67,7 @@ window.RGS.Grafico = {
     }
 
     const padTop = alto * 0.08;
-    const padBottom = alto * 0.08;
+    const padBottom = alto * 0.16;
     const padLeft = 12;
     const padRight = 60;
     const anchoUtil = ancho - padLeft - padRight;
@@ -138,7 +137,7 @@ window.RGS.Grafico = {
     dibujarMedia(mm10, 10, '#f5c542');
     dibujarMedia(mm20, 20, '#b18cff');
 
-    /* ===== LÍNEA DE APERTURA DE JUGADA ===== */
+    /* ===== LÍNEA DE APERTURA DE JUGADA (con etiqueta) ===== */
     if (game.jugadaActiva) {
       const precioApertura = game.jugadaActiva.precioApertura;
       const yAp = padTop + altoUtil - ((precioApertura - min) / rango) * altoUtil;
@@ -152,6 +151,7 @@ window.RGS.Grafico = {
       ctx.stroke();
       ctx.setLineDash([]);
 
+      /* Etiqueta de apertura en el eje derecho */
       const anchoEtiqueta = padRight - 8;
       const altoEtiqueta = 16;
       ctx.fillStyle = colorAp;
@@ -177,6 +177,61 @@ window.RGS.Grafico = {
     ctx.fillStyle = '#000';
     ctx.font = 'bold 10px sans-serif';
     ctx.fillText(precioActual.toFixed(2), ancho - padRight + 8, yPrecio + 3);
+
+    /* ===== EJE DE TIEMPO ===== */
+    this._dibujarEjeTiempo(ctx, game, visibles, padLeft, padTop + altoUtil, anchoUtil, anchoVela, offsetVis);
+  },
+
+  _dibujarEjeTiempo: function(ctx, game, visibles, padLeft, yLinea, anchoUtil, anchoVela, offsetVis) {
+    const periodoMs = game.periodoVela * 1000;
+    const totalVisibles = visibles.length;
+    if (!totalVisibles) return;
+
+    ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padLeft, yLinea);
+    ctx.lineTo(padLeft + anchoUtil, yLinea);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(138,153,173,0.85)';
+    ctx.font = '10px monospace';
+
+    const cadaCuantas = Math.max(1, Math.round(totalVisibles / 6));
+    for (let i = totalVisibles - 1; i >= 0; i -= cadaCuantas) {
+      const vela = visibles[i];
+      const t = vela.t || (Date.now() - (totalVisibles - 1 - i) * periodoMs);
+      const idx = i + offsetVis;
+      const x = padLeft + (idx + 0.5) * anchoVela;
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.beginPath();
+      ctx.moveTo(x, yLinea);
+      ctx.lineTo(x, yLinea + 5);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillText(this._formatoTiempo(t, game.periodoVela), x, yLinea + 18);
+    }
+    ctx.textAlign = 'left';
+  },
+
+  _formatoTiempo: function(tMs, periodoSegundos) {
+    const d = new Date(tMs);
+    const hh = String(d.getHours()).padStart(2, '0');
+    const mm = String(d.getMinutes()).padStart(2, '0');
+    const ss = String(d.getSeconds()).padStart(2, '0');
+
+    if (periodoSegundos < 60) return `${hh}:${mm}:${ss}`;
+    if (periodoSegundos < 3600) return `${hh}:${mm}`;
+
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mes = String(d.getMonth() + 1).padStart(2, '0');
+    if (periodoSegundos < 86400) return `${dd}/${mes} ${hh}:${mm}`;
+    if (periodoSegundos < 86400 * 30) return `${dd}/${mes}`;
+
+    const meses = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+    return `${meses[d.getMonth()]} ${d.getFullYear()}`;
   },
 
   _pasoRedondo: function(rango) {

@@ -4,16 +4,20 @@ window.configGame = {
  subtitulo: "Piensa como un emprendedor. Opera como un trader.",
  mensaje: "Opera con activos del mercado.",
  
- urlJuego: "https://t.me/BinariasRGSbot",
+ urlJuego: "https://t.me/TU_BOT_AQUI",
  nombreJuego: "Binarias RGS",
  
  mostrarPortada: true,
- arrancarConLobby: false,
+ arrancarConLobby: true,
  
  lobby: {
-  imagen: '',
+  imagen: '../assets/img/lobby.txt',
   giro: { maxAngulo: 18, sensibilidad: 1.2, centradoInicial: true, rebote: true },
-  zonas: []
+  zonas: [
+   { id: 'como', accion: 'comojugar', top: 35.315, left: 0.470266, width: 23.0597, height: 45.6558 },
+   { id: 'jugar', accion: 'jugar', top: 28.2067, left: 35.6853, width: 28.4512, height: 57.3958 },
+   { id: 'ranking', accion: 'ranking', top: 34.3457, left: 76.8944, width: 22.0901, height: 45.2795 }
+  ]
  },
  
  tickMs: 200,
