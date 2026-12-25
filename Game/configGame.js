@@ -1,70 +1,113 @@
+/* =========================================================
+   configGame.js — Configuración + arranque del juego
+   Toma el mando cuando index.html le entrega el control.
+   Versión: 3.0
+   Ruta: Game/configGame.js
+   ========================================================= */
+
 window.configGame = {
- titulo: "Binarias RGS",
- serie: "El Club de los Emprendedores",
- subtitulo: "Piensa como un emprendedor. Opera como un trader.",
- mensaje: "Opera con activos del mercado.",
- 
- urlJuego: "https://t.me/TU_BOT_AQUI",
- nombreJuego: "Binarias RGS",
- 
- idJuego: "binarias",
- 
- mostrarPortada: true,
- arrancarConLobby: true,
- 
- logo: {
-  archivo: './assets/img/logo.txt'
- },
- 
- lobby: {
-  imagen: 'https://cdn.jsdelivr.net/gh/desarrolladorgsoria/RGS-TELEGRAMGAME@main/assets/img/lobby.png',
-  archivo: './assets/img/lobby.txt',
-  version: 'v1',
-  giro: { maxAngulo: 18, sensibilidad: 1.2, centradoInicial: true, rebote: true },
-  zonas: [
-   { id: 'como', accion: 'comojugar', top: 35.315, left: 0.470266, width: 23.0597, height: 45.6558 },
-   { id: 'jugar', accion: 'jugar', top: 28.2067, left: 35.6853, width: 28.4512, height: 57.3958 },
-   { id: 'ranking', accion: 'ranking', top: 34.3457, left: 76.8944, width: 22.0901, height: 45.2795 }
-  ]
- },
- 
- tickMs: 200,
- retrasoMs: 60000,
- maxVelas: 100,
- velasVisibles: 50,
- periodoVelaDefault: 10,
- 
- periodosVela: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
- tiemposCierre: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
- 
- montoMinimo: 10,
- multiplicadorGanancia: 1.8,
- 
- activos: [
-  { id: 'novatek', nombre: 'NovaTek', precio: 150, volatilidad: 0.0045 },
-  { id: 'aureon', nombre: 'Aureon', precio: 1800, volatilidad: 0.002 },
-  { id: 'lumenor', nombre: 'Lumenor', precio: 85, volatilidad: 0.004 },
-  { id: 'veridian', nombre: 'Veridian', precio: 220, volatilidad: 0.0035 },
-  { id: 'helix', nombre: 'Helix Corp', precio: 310, volatilidad: 0.004 },
-  { id: 'orion', nombre: 'Orion Dynamics', precio: 190, volatilidad: 0.003 },
-  { id: 'zenith', nombre: 'Zenith Bank', precio: 65, volatilidad: 0.0025 },
-  { id: 'vortex', nombre: 'Vortex Motors', precio: 280, volatilidad: 0.0055 },
-  { id: 'polaris', nombre: 'Polaris Energy', precio: 45, volatilidad: 0.004 },
-  { id: 'cobalt', nombre: 'Cobalt Mining', precio: 120, volatilidad: 0.005 },
-  { id: 'terra', nombre: 'TerraFoods', precio: 55, volatilidad: 0.0025 },
-  { id: 'skyline', nombre: 'Skyline Air', precio: 95, volatilidad: 0.006 },
-  { id: 'quantum', nombre: 'Quantum Labs', precio: 400, volatilidad: 0.005 },
-  { id: 'solaris', nombre: 'Solaris Tech', precio: 130, volatilidad: 0.004 },
-  { id: 'nexa', nombre: 'Nexa Pharma', precio: 210, volatilidad: 0.0035 },
-  { id: 'atlas', nombre: 'Atlas Steel', precio: 75, volatilidad: 0.003 },
-  { id: 'pulse', nombre: 'Pulse Media', precio: 60, volatilidad: 0.0045 },
-  { id: 'cima', nombre: 'Cima Retail', precio: 110, volatilidad: 0.003 },
-  { id: 'aero', nombre: 'AeroSpace X', precio: 350, volatilidad: 0.006 },
-  { id: 'biocore', nombre: 'BioCore', precio: 170, volatilidad: 0.004 }
- ],
- 
- ranking: {
-  topMax: 100,
-  storageKey: 'rgs_ranking_semanal'
- }
+  /* ===== CONFIGURACIÓN ===== */
+  titulo: "Binarias RGS",
+  serie: "El Club de los Emprendedores",
+  subtitulo: "Piensa como un emprendedor. Opera como un trader.",
+  mensaje: "Opera con activos del mercado.",
+
+  urlJuego: "https://t.me/TU_BOT_AQUI",
+  nombreJuego: "Binarias RGS",
+
+  idJuego: "binarias",
+
+  lobby: {
+    imagen: 'https://cdn.jsdelivr.net/gh/desarrolladorgsoria/RGS-TELEGRAMGAME@main/assets/img/lobby.png',
+    archivo: './assets/img/lobby.txt',
+    giro: { maxAngulo: 18, sensibilidad: 1.2, centradoInicial: true, rebote: true },
+    zonas: [
+      { id: 'como', accion: 'comojugar', top: 35.315, left: 0.470266, width: 23.0597, height: 45.6558 },
+      { id: 'jugar', accion: 'jugar', top: 28.2067, left: 35.6853, width: 28.4512, height: 57.3958 },
+      { id: 'ranking', accion: 'ranking', top: 34.3457, left: 76.8944, width: 22.0901, height: 45.2795 }
+    ]
+  },
+
+  tickMs: 200,
+  retrasoMs: 60000,
+  maxVelas: 100,
+  velasVisibles: 50,
+  periodoVelaDefault: 10,
+
+  periodosVela: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+  tiemposCierre: [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60],
+
+  montoMinimo: 10,
+  multiplicadorGanancia: 1.8,
+
+  activos: [
+    { id: 'novatek', nombre: 'NovaTek', precio: 150, volatilidad: 0.0045 },
+    { id: 'aureon', nombre: 'Aureon', precio: 1800, volatilidad: 0.002 },
+    { id: 'lumenor', nombre: 'Lumenor', precio: 85, volatilidad: 0.004 },
+    { id: 'veridian', nombre: 'Veridian', precio: 220, volatilidad: 0.0035 },
+    { id: 'helix', nombre: 'Helix Corp', precio: 310, volatilidad: 0.004 },
+    { id: 'orion', nombre: 'Orion Dynamics', precio: 190, volatilidad: 0.003 },
+    { id: 'zenith', nombre: 'Zenith Bank', precio: 65, volatilidad: 0.0025 },
+    { id: 'vortex', nombre: 'Vortex Motors', precio: 280, volatilidad: 0.0055 },
+    { id: 'polaris', nombre: 'Polaris Energy', precio: 45, volatilidad: 0.004 },
+    { id: 'cobalt', nombre: 'Cobalt Mining', precio: 120, volatilidad: 0.005 },
+    { id: 'terra', nombre: 'TerraFoods', precio: 55, volatilidad: 0.0025 },
+    { id: 'skyline', nombre: 'Skyline Air', precio: 95, volatilidad: 0.006 },
+    { id: 'quantum', nombre: 'Quantum Labs', precio: 400, volatilidad: 0.005 },
+    { id: 'solaris', nombre: 'Solaris Tech', precio: 130, volatilidad: 0.004 },
+    { id: 'nexa', nombre: 'Nexa Pharma', precio: 210, volatilidad: 0.0035 },
+    { id: 'atlas', nombre: 'Atlas Steel', precio: 75, volatilidad: 0.003 },
+    { id: 'pulse', nombre: 'Pulse Media', precio: 60, volatilidad: 0.0045 },
+    { id: 'cima', nombre: 'Cima Retail', precio: 110, volatilidad: 0.003 },
+    { id: 'aero', nombre: 'AeroSpace X', precio: 350, volatilidad: 0.006 },
+    { id: 'biocore', nombre: 'BioCore', precio: 170, volatilidad: 0.004 }
+  ],
+
+  ranking: {
+    topMax: 100,
+    storageKey: 'rgs_ranking_semanal'
+  },
+
+  /* ===== ARRANQUE (toma el mando) ===== */
+  iniciar: function (recursos) {
+    const self = this;
+    const spinner = recursos.spinner;
+    const btnComenzar = recursos.btnComenzar;
+    const portada = recursos.portada;
+
+    /* Cargar en paralelo: game.js y accesorios.js */
+    let pendientes = 2;
+    const alTerminar = function () {
+      pendientes--;
+      if (pendientes === 0) {
+        /* Todo cargado → ocultar spinner y mostrar botón */
+        spinner.style.display = 'none';
+        btnComenzar.classList.add('visible');
+
+        /* El botón Continuar: música + montar lobby */
+        btnComenzar.addEventListener('click', function () {
+          if (window.RGS.Audio) window.RGS.Audio.iniciarMusicaLobby();
+          portada.classList.remove('visible');
+          /* Montar lobby (lo hace lobby.js, que ya cargó accesorios.js) */
+          if (window.RGS.Lobby) {
+            const contenedor = document.getElementById('rgs-canvas') || document.body;
+            window.RGS.Lobby.montar(contenedor, self, function (accion, id) {
+              /* Acciones del lobby: jugar, comojugar, ranking... */
+              if (accion === 'jugar') {
+                /* Paso siguiente: activar game.js */
+                console.log('Lobby → Jugar (pendiente activar game.js)');
+              } else if (accion === 'comojugar') {
+                console.log('Lobby → Cómo jugar (pendiente)');
+              } else if (accion === 'ranking') {
+                console.log('Lobby → Ranking (pendiente)');
+              }
+            });
+          }
+        }, { once: true });
+      }
+    };
+
+    window.RGS.Core.cargarScript('./Game/game.js', alTerminar);
+    window.RGS.Core.cargarScript('./Game/accesorios.js', alTerminar);
+  }
 };
