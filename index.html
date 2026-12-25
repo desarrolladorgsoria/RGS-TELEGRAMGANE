@@ -111,45 +111,29 @@
       opacity: 0.55; }
     #rgs-lobby-mute:hover { opacity: 1; background: rgba(255,140,26,0.2); color: #ff8c1a; }
 
-    #rgs-lobby-comenzar { position: fixed; bottom: 48px; left: 50%; transform: translateX(-50%);
-      padding: 16px 48px; border-radius: 34px;
-      background: linear-gradient(135deg, #ff8c1a 0%, #ffb74d 100%);
-      color: #0a1424; font-family: 'Outfit', sans-serif; font-weight: 900;
-      font-size: 1.1rem; letter-spacing: 2px; text-transform: uppercase;
-      border: 2px solid rgba(255,255,255,0.4); cursor: pointer;
-      box-shadow: 0 6px 24px rgba(255,140,26,0.5), 0 0 32px rgba(255,140,26,0.3);
-      outline: none; -webkit-tap-highlight-color: transparent; }
-
-    /* ===== MODALES GLOBALES (CÓMO JUGAR / RANKING) ===== */
+    /* ===== MODALES ===== */
     .rgs-modal {
       position: fixed; inset: 0; z-index: 9800;
       background: rgba(0, 0, 0, 0.85);
       display: none; justify-content: center; align-items: center; padding: 20px;
     }
     .rgs-modal.visible { display: flex; }
-
     .rgs-modal-caja {
       background: #0e1525; border: 1px solid #ff8c1a; border-radius: 16px;
       padding: 22px; max-width: 400px; width: 100%; max-height: 82vh;
       overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
     }
-
     .rgs-modal-titulo {
       font-family: 'Outfit', sans-serif; font-size: 1.05rem; font-weight: 900;
-      color: #ff8c1a; text-transform: uppercase; text-align: center;
-      letter-spacing: 1px;
+      color: #ff8c1a; text-transform: uppercase; text-align: center; letter-spacing: 1px;
     }
-
     .rgs-modal-texto { font-size: 0.82rem; color: #c8d2e0; line-height: 1.6; }
     .rgs-modal-texto strong { color: #ff8c1a; }
-
     .rgs-modal-btn {
       padding: 12px; border-radius: 10px; border: none;
       background: #ff8c1a; color: #0a1424; font-weight: bold;
       font-size: 0.9rem; cursor: pointer;
     }
-
-    /* ===== RANKING ===== */
     .rgs-rank-item {
       display: flex; align-items: center; gap: 10px;
       padding: 8px 10px; border-radius: 10px; font-size: 0.82rem;
@@ -160,15 +144,10 @@
       background: rgba(212, 255, 63, 0.15);
       border: 1px solid rgba(212, 255, 63, 0.4);
     }
-    .rgs-rank-pos {
-      width: 26px; text-align: center; font-weight: bold; color: #ffd54f;
-    }
+    .rgs-rank-pos { width: 26px; text-align: center; font-weight: bold; color: #ffd54f; }
     .rgs-rank-nombre { flex: 1; text-align: left; color: #fff; }
     .rgs-rank-ganancia { color: #d4ff3f; font-weight: bold; }
-    .rgs-rank-vacio {
-      text-align: center; font-size: 0.8rem; color: #8a99ad;
-      padding: 16px 0;
-    }
+    .rgs-rank-vacio { text-align: center; font-size: 0.8rem; color: #8a99ad; padding: 16px 0; }
   </style>
 </head>
 <body>
@@ -189,11 +168,16 @@
     <div class="subtitulo" id="rgs-lobby-subtitulo"></div>
   </div>
   <button id="rgs-lobby-mute" title="Mute">🔊</button>
-  <button id="rgs-lobby-comenzar">Comenzar</button>
   <div id="rgs-lobby-hint">Desliza para mirar alrededor</div>
 </div>
 
-<!-- MODAL: CÓMO JUGAR -->
+<!-- CONTENEDOR DEL JUEGO -->
+<div id="rgs-canvas"></div>
+
+<!-- TOASTS -->
+<div id="rgs-toast-container"></div>
+
+<!-- MODAL CÓMO JUGAR -->
 <div id="rgs-modal-comojugar" class="rgs-modal">
   <div class="rgs-modal-caja">
     <div class="rgs-modal-titulo">Cómo jugar</div>
@@ -202,7 +186,7 @@
   </div>
 </div>
 
-<!-- MODAL: RANKING -->
+<!-- MODAL RANKING -->
 <div id="rgs-modal-ranking" class="rgs-modal">
   <div class="rgs-modal-caja">
     <div class="rgs-modal-titulo">Ranking semanal</div>
@@ -216,8 +200,117 @@
     'use strict';
     window.RGS = window.RGS || {};
     window.RGS.Core = window.RGS.Core || {};
+    window.RGS.Modulos = window.RGS.Modulos || {};
 
     const ID_JUEGO = 'binarias';
+
+    /* ===== APP CONFIG ===== */
+    window.appConfig = {
+      ads: { blockId: "50501", debug: false },
+      musicaFondo: "",
+      noticias: []
+    };
+
+    /* ===== SERVICIOS DEL CORE (restaurados) ===== */
+    window.RGS.Core.Telegram = {
+      app: window.Telegram ? window.Telegram.WebApp : null,
+      init: function() { try { if (this.app) { this.app.ready(); this.app.expand(); } } catch (e) {} },
+      vibrar: function(tipo) { try { if (this.app && this.app.HapticFeedback) this.app.HapticFeedback.impactOccurred(tipo || 'light'); } catch (e) {} }
+    };
+
+    window.RGS.Core.Ads = {
+      controller: null,
+      init: function(blockId, debugMode) {
+        try { if (window.Adsun) this.controller = window.Adsun.init({ blockId: blockId, debug: debugMode }); } catch (e) {}
+      },
+      mostrarRecompensa: function() {
+        return this.controller ? this.controller.show() : Promise.reject('Ads no inicializado');
+      }
+    };
+
+    window.RGS.Core.Economia = {
+      saldo: 0, deuda: 0, saldoInicial: 100, llaveSecreta: 'RGS-GAMECORE-V1-SECRET-KEY', storageKey: 'rgscoin_save',
+      generarHash: function(saldo, timestamp) {
+        const str = saldo + '-' + timestamp + '-' + this.llaveSecreta;
+        let hash = 0;
+        for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash = hash & hash; }
+        return hash.toString(16);
+      },
+      cargar: function() {
+        try {
+          const dataStr = localStorage.getItem(this.storageKey);
+          if (!dataStr) { this.saldo = this.saldoInicial; this.deuda = 0; this.guardar(); return; }
+          const data = JSON.parse(dataStr);
+          if (data.hash !== this.generarHash(data.saldo, data.timestamp)) {
+            this.saldo = this.saldoInicial; this.deuda = 0; localStorage.removeItem(this.storageKey); this.guardar(); return;
+          }
+          this.saldo = data.saldo || 0; this.deuda = data.deuda || 0;
+        } catch (e) { this.saldo = this.saldoInicial; this.deuda = 0; }
+      },
+      guardar: function() {
+        try {
+          const timestamp = Date.now();
+          localStorage.setItem(this.storageKey, JSON.stringify({
+            saldo: this.saldo, deuda: this.deuda,
+            timestamp: timestamp, hash: this.generarHash(this.saldo, timestamp)
+          }));
+        } catch (e) {}
+      },
+      obtenerSaldo: function() { return this.saldo; },
+      agregar: function(cantidad) {
+        if (cantidad <= 0) return;
+        this.saldo += cantidad; this.guardar();
+        window.dispatchEvent(new CustomEvent('rgs:saldoActualizado', { detail: { saldo: this.saldo } }));
+      },
+      gastar: function(cantidad) {
+        if (cantidad <= 0) return false;
+        if (this.saldo >= cantidad) {
+          this.saldo -= cantidad; this.guardar();
+          window.dispatchEvent(new CustomEvent('rgs:saldoActualizado', { detail: { saldo: this.saldo } }));
+          return true;
+        }
+        return false;
+      },
+      pedirPrestamo: function(cantidad) {
+        this.saldo += cantidad; this.deuda += cantidad; this.guardar();
+        window.dispatchEvent(new CustomEvent('rgs:saldoActualizado', { detail: { saldo: this.saldo } }));
+      },
+      pagarDeuda: function(cantidad) {
+        if (this.saldo >= cantidad && this.deuda >= cantidad) {
+          this.saldo -= cantidad; this.deuda -= cantidad; this.guardar();
+          window.dispatchEvent(new CustomEvent('rgs:saldoActualizado', { detail: { saldo: this.saldo } }));
+          return true;
+        }
+        return false;
+      }
+    };
+
+    window.RGS.Core.Inventario = {
+      itemsComprados: [],
+      cargar: function() { try { const data = localStorage.getItem('rgs_inventario'); if (data) this.itemsComprados = JSON.parse(data); } catch (e) { this.itemsComprados = []; } },
+      guardar: function() { localStorage.setItem('rgs_inventario', JSON.stringify(this.itemsComprados)); },
+      tieneItem: function(id) { return this.itemsComprados.includes(id); },
+      cumpleRequisitos: function(itemConfig) {
+        if (!itemConfig.requisitos || itemConfig.requisitos.length === 0) return true;
+        return itemConfig.requisitos.every(reqId => this.tieneItem(reqId));
+      },
+      agregarItem: function(id) {
+        if (!this.tieneItem(id)) {
+          this.itemsComprados.push(id); this.guardar();
+          window.dispatchEvent(new CustomEvent('rgs:inventarioActualizado'));
+        }
+      }
+    };
+
+    window.RGS.Notificar = function(mensaje) {
+      const container = document.getElementById('rgs-toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.style.cssText = 'background:rgba(6,21,45,.95);color:#d4ff3f;padding:10px 20px;border-radius:30px;font-size:.8rem;font-weight:bold;border:1px solid #d4ff3f;text-align:center;';
+      toast.textContent = mensaje;
+      container.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 3000);
+    };
 
     window.RGS.Core.cargarScript = function (ruta, callback) {
       const s = document.createElement('script');
@@ -258,6 +351,9 @@
           this._panorama.style.backgroundImage = "url('./assets/img/lobby.png')";
         }
 
+        /* Limpiar zonas previas */
+        this._panorama.querySelectorAll('.rgs-lobby-zona').forEach(z => z.remove());
+
         (config.lobby.zonas || []).forEach(z => {
           const el = document.createElement('div');
           el.className = 'rgs-lobby-zona';
@@ -275,7 +371,8 @@
         });
 
         const btnMute = document.getElementById('rgs-lobby-mute');
-        if (btnMute) {
+        if (btnMute && !btnMute._bound) {
+          btnMute._bound = true;
           btnMute.addEventListener('click', (e) => {
             e.stopPropagation();
             if (!window.RGS.Audio) return;
@@ -284,27 +381,23 @@
           });
         }
 
-        const btnComenzar = document.getElementById('rgs-lobby-comenzar');
-        if (btnComenzar) {
-          btnComenzar.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (window.RGS.Audio) window.RGS.Audio.playClick();
-            this._accion('jugar', 'comenzar');
-          });
+        const cjCerrar = document.getElementById('rgs-cj-cerrar');
+        if (cjCerrar && !cjCerrar._bound) {
+          cjCerrar._bound = true;
+          cjCerrar.addEventListener('click', () => this.cerrarModal());
         }
 
-        const cjCerrar = document.getElementById('rgs-cj-cerrar');
-        if (cjCerrar) cjCerrar.addEventListener('click', () => this.cerrarModal());
-
         const rkCerrar = document.getElementById('rgs-ranking-cerrar');
-        if (rkCerrar) rkCerrar.addEventListener('click', () => this.cerrarModal());
+        if (rkCerrar && !rkCerrar._bound) {
+          rkCerrar._bound = true;
+          rkCerrar.addEventListener('click', () => this.cerrarModal());
+        }
 
         lobby.classList.add('visible');
         this._medir();
         this._bindEventos(lobby);
       },
 
-      /* ===== ACCIONES DEL LOBBY ===== */
       _accion: function (accion, id) {
         if (accion === 'comojugar') { this.abrirComoJugar(); return; }
         if (accion === 'ranking') { this.abrirRanking(); return; }
@@ -314,7 +407,6 @@
         }
       },
 
-      /* ===== CÓMO JUGAR (texto desde configGame.comoJugar) ===== */
       abrirComoJugar: function () {
         const modal = document.getElementById('rgs-modal-comojugar');
         const cont = document.getElementById('rgs-comojugar-texto');
@@ -325,11 +417,9 @@
         }
       },
 
-      /* ===== RANKING (lógica global en ranking.js) ===== */
       abrirRanking: function () {
         const modal = document.getElementById('rgs-modal-ranking');
         if (!modal) return;
-
         const lista = document.getElementById('rgs-ranking-lista');
         if (lista) {
           const data = this._leerRanking();
@@ -348,24 +438,20 @@
             }).join('');
           }
         }
-
         modal.classList.add('visible');
       },
 
-      /* Lee el ranking desde localStorage usando la lógica de ranking.js (si existe) */
       _leerRanking: function () {
         const storageKey = (this._config.ranking && this._config.ranking.storageKey) || 'rgs_ranking_semanal';
         try {
           const raw = localStorage.getItem(storageKey);
           if (!raw) return [];
           const data = JSON.parse(raw);
-          /* Estructura de ranking.js: { semana, lista } */
           if (data && Array.isArray(data.lista)) {
             const semanaActual = this._semanaActual();
             if (data.semana !== semanaActual) return [];
             return data.lista;
           }
-          /* Fallback: estructura plana */
           if (Array.isArray(data)) return data;
           return [];
         } catch (e) { return []; }
@@ -448,7 +534,11 @@
       },
 
       _bindEventos: function (lobby) {
-        const enControl = (target) => target.closest('.rgs-lobby-zona') || target.closest('#rgs-lobby-mute') || target.closest('#rgs-lobby-comenzar');
+        /* Limpiar listeners previos (por si se remonta el lobby) */
+        this._listeners.forEach(l => l.el.removeEventListener(l.tipo, l.fn));
+        this._listeners = [];
+
+        const enControl = (target) => target.closest('.rgs-lobby-zona') || target.closest('#rgs-lobby-mute');
 
         const onTouchStart = (e) => { if (enControl(e.target)) return; this._empezar(e.touches[0].clientX); };
         const onTouchMove = (e) => { if (enControl(e.target)) return; this._mover(e.touches[0].clientX); };
@@ -486,6 +576,12 @@
       const portada = document.getElementById('rgs-portada');
       const spinner = document.getElementById('rgs-portada-spinner');
       const btnComenzar = document.getElementById('rgs-portada-comenzar');
+
+      /* Inicializar core */
+      window.RGS.Core.Telegram.init();
+      if (window.appConfig.ads) window.RGS.Core.Ads.init(window.appConfig.ads.blockId, window.appConfig.ads.debug);
+      window.RGS.Core.Economia.cargar();
+      window.RGS.Core.Inventario.cargar();
 
       window.RGS.ImgDB.cargarTodo(ID_JUEGO).then(function (imgs) {
         if (imgs.logo) {
