@@ -51,7 +51,12 @@ window.RGS.Lobby = {
     });
 
     this._panorama = lobby.querySelector('#rgs-lobby-panorama');
-    this._panorama.style.backgroundImage = `url('${config.lobby.imagen}')`;
+
+    /* Imagen con fallback: jsDelivr → local → reintento */
+    const urlConfig = config.lobby.imagen;
+    const urlLocal = './assets/img/lobby.png';
+    const urlJsdelivr = 'https://cdn.jsdelivr.net/gh/desarrolladorgsoria/RGS-TELEGRAMGAME@main/assets/img/lobby.png';
+    this._cargarImagenConFallback([urlConfig, urlJsdelivr, urlLocal]);
 
     (config.lobby.zonas || []).forEach(z => {
       const el = document.createElement('div');
@@ -71,6 +76,26 @@ window.RGS.Lobby = {
 
     this._medir();
     this._bindEventos(lobby);
+  },
+
+  _cargarImagenConFallback: function(urls) {
+    const intentar = (i) => {
+      if (i >= urls.length) {
+        console.warn('⚠️ No se pudo cargar la imagen del lobby en ninguna ruta.');
+        return;
+      }
+      const url = urls[i];
+      const img = new Image();
+      img.onload = () => {
+        this._panorama.style.backgroundImage = `url('${url}')`;
+      };
+      img.onerror = () => {
+        console.warn('⚠️ Falló imagen del lobby en:', url, '→ probando siguiente');
+        intentar(i + 1);
+      };
+      img.src = url;
+    };
+    intentar(0);
   },
 
   _medir: function() {
